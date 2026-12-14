@@ -32,7 +32,10 @@ const helpers = {
     },
 
     encode: (value) => encodeURIComponent(value ?? ''),
-    json: (context) => JSON.stringify(context ?? null),
+    // An toàn khi chèn vào <script>: escape <, >, & và ký tự xuống dòng đặc biệt
+    json: (context) => JSON.stringify(context ?? null)
+        .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
+        .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'),
     substring: (str, start, length) => (str ? String(str).substring(start, start + length) : ''),
     getInitial: (name) => (name && String(name).trim() ? String(name).trim().charAt(0).toUpperCase() : 'U'),
     limit: (arr, n) => (Array.isArray(arr) ? arr.slice(0, n) : []),

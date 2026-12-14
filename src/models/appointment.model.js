@@ -24,8 +24,9 @@ export function createAppointment(appt, serviceIds) {
     return db.transaction(async trx => {
         const [a] = await trx('appointment').insert(appt).returning('*');
 
-        const ids = [...new Set(serviceIds.map(Number))].filter(Boolean);
-        if (ids.length) {
+        const ids = [...new Set(serviceIds.map(Number))].filter(n => Number.isInteger(n) && n > 0);
+        if (!ids.length) throw new Error('Vui lòng chọn ít nhất một dịch vụ hợp lệ.');
+        {
             const services = await trx('service as s')
                 .join('branch_service as bs', 's.service_id', 'bs.service_id')
                 .where('bs.branch_id', appt.branch_id)

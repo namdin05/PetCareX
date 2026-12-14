@@ -58,6 +58,7 @@ export async function verifyCredentials(usernameOrEmail, password) {
 export async function buildSessionUser(username) {
     const staff = await findStaff(username);
     if (staff) {
+        if (staff.status !== 'active') return null;   // tài khoản nhân viên đã bị khoá
         return {
             username: staff.username,
             full_name: staff.full_name,
