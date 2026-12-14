@@ -15,10 +15,11 @@ const KINDS = {
     products: {
         model: inventory.products,
         idCol: 'product_id',
+        nameCol: 'product_name',
         view: 'vwSaler/products',
         title: 'Sản phẩm',
         fromBody: b => ({
-            product_name: b.product_name,
+            product_name: (b.product_name || '').trim(),
             product_type: b.product_type || null,
             description: b.description || null,
             selling_price: num(b.selling_price) ?? 0,
@@ -28,10 +29,11 @@ const KINDS = {
     medicines: {
         model: inventory.medicines,
         idCol: 'medicine_id',
+        nameCol: 'medicine_name',
         view: 'vwSaler/medicines',
         title: 'Thuốc',
         fromBody: b => ({
-            medicine_name: b.medicine_name,
+            medicine_name: (b.medicine_name || '').trim(),
             form: b.form || null,
             unit: b.unit || null,
             description: b.description || null,
@@ -42,10 +44,11 @@ const KINDS = {
     vaccines: {
         model: inventory.vaccines,
         idCol: 'vaccine_id',
+        nameCol: 'vaccine_name',
         view: 'vwSaler/vaccines',
         title: 'Vaccine',
         fromBody: b => ({
-            vaccine_name: b.vaccine_name,
+            vaccine_name: (b.vaccine_name || '').trim(),
             vaccine_type: b.vaccine_type || null,
             dosage: b.dosage || null,
             manufacturer: b.manufacturer || null,
@@ -57,6 +60,17 @@ const KINDS = {
 };
 
 const MESSAGES = { added: 'Đã thêm mới.', updated: 'Đã cập nhật.' };
+
+// Thông báo lỗi CSDL dễ hiểu (không lộ câu SQL)
+function dbMessage(err) {
+    switch (err.code) {
+        case '23505': return 'Tên đã tồn tại.';
+        case '23502': return 'Thiếu thông tin bắt buộc.';
+        case '23514': return 'Giá trị không hợp lệ (giá và tồn kho phải ≥ 0).';
+        case '22P02': case '22007': case '22008': return 'Dữ liệu nhập không đúng định dạng.';
+        default: return err.message;
+    }
+}
 
 /* ================= DASHBOARD ================= */
 router.get('/', async (req, res) => {
@@ -105,20 +119,28 @@ for (const [path, kind] of Object.entries(KINDS)) {
     });
 
     router.post(`/${path}/add`, async (req, res) => {
+        const data = kind.fromBody(req.body);
+        if (!data[kind.nameCol]) {
+            return res.redirect(`/saler/${path}?error=${encodeURIComponent('Vui lòng nhập tên.')}`);
+        }
         try {
-            await kind.model.add(kind.fromBody(req.body));
+            await kind.model.add(data);
             res.redirect(`/saler/${path}?success=added`);
         } catch (err) {
-            res.redirect(`/saler/${path}?error=${encodeURIComponent('Không thể thêm: ' + err.message)}`);
+            res.redirect(`/saler/${path}?error=${encodeURIComponent('Không thể thêm: ' + dbMessage(err))}`);
         }
     });
 
     router.post(`/${path}/:id/edit`, async (req, res) => {
+        const data = kind.fromBody(req.body);
+        if (!data[kind.nameCol]) {
+            return res.redirect(`/saler/${path}?error=${encodeURIComponent('Vui lòng nhập tên.')}`);
+        }
         try {
-            await kind.model.update(req.params.id, kind.fromBody(req.body));
+            await kind.model.update(req.params.id, data);
             res.redirect(`/saler/${path}?success=updated`);
         } catch (err) {
-            res.redirect(`/saler/${path}?error=${encodeURIComponent('Không thể cập nhật: ' + err.message)}`);
+            res.redirect(`/saler/${path}?error=${encodeURIComponent('Không thể cập nhật: ' + dbMessage(err))}`);
         }
     });
 }

@@ -244,6 +244,9 @@ function serviceFromBody(b) {
 }
 
 router.post('/services/add', async (req, res) => {
+    if (!serviceFromBody(req.body).service_name) {
+        return res.redirect(`/manager/services?error=${encodeURIComponent('Vui lòng nhập tên dịch vụ.')}`);
+    }
     try {
         await serviceModel.addService(serviceFromBody(req.body), branchOf(req));
         res.redirect('/manager/services?success=added');
@@ -253,6 +256,9 @@ router.post('/services/add', async (req, res) => {
 });
 
 router.post('/services/:id/edit', async (req, res) => {
+    if (!serviceFromBody(req.body).service_name) {
+        return res.redirect(`/manager/services?error=${encodeURIComponent('Vui lòng nhập tên dịch vụ.')}`);
+    }
     try {
         await serviceModel.updateService(req.params.id, serviceFromBody(req.body));
         res.redirect('/manager/services?success=updated');
