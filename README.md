@@ -1,4 +1,41 @@
-# PetCareUS - Pet Care Management System
+# PetCare - Pet Care Management System
+
+Repo này gộp hai dự án trước đây:
+
+| Thư mục | Nguồn | Nội dung |
+|---------|-------|----------|
+| `docs/`, `pa/` | PET-CARE | Tài liệu SDLC: requirements, analysis & design (ERD, UML, kiến trúc, mockup UI), các bản nộp PA0–PA3, demo guide, team |
+| `src/` | PET-CARE | **PetCareUS**: web app 3 vai trò (Customer / Veterinarian / Admin), có cấu hình deploy Render |
+| `petcarex/` | PetCareX | **PetCareX**: web app nặng về database, nhiều chi nhánh, 5 vai trò (Customer / Doctor / Receptionist / Saler / Manager), quản lý sản phẩm, vaccine, gói tiêm, loyalty, doanh thu |
+
+Lịch sử commit của cả hai repo đều được giữ lại.
+
+> Hai app dùng **hai schema database khác nhau**: PetCareUS dùng `users`, `pets`, `services`, ...; PetCareX dùng `app_user`, `customer`, `staff`, `branch`, `product`, `vaccine`, ... Cả hai mặc định chạy ở port `3000`, nên chỉ chạy một app tại một thời điểm.
+
+## Repository Structure
+
+```text
+.
+|-- docs/        # Tài liệu SDLC (requirements, analysis-and-design, management, test)
+|-- pa/          # Các bản nộp PA0-PA3, demo.md, team.md
+|-- src/         # PetCareUS (Customer / Veterinarian / Admin)
+`-- petcarex/    # PetCareX (Customer / Doctor / Receptionist / Saler / Manager)
+```
+
+## Run PetCareX (`petcarex/`)
+
+```bash
+cd petcarex
+npm install
+cp .env.example .env   # điền thông tin PostgreSQL
+npm run dev            # http://localhost:3000
+```
+
+Main routes: `/` (account), `/customer`, `/doctor`, `/receptionist`, `/saler`, `/manager`.
+
+---
+
+# PetCareUS (`src/`)
 
 PetCareUS is a role-based web application for managing pet care operations, including customer booking, veterinarian treatment workflows, and admin-side service, medicine, invoice, and analytics management.
 
@@ -81,7 +118,7 @@ The app uses server-side rendered views and session-based authentication/authori
 
 ```bash
 git clone <your-repository-url>
-cd PET-CARE/src
+cd PetCareX/src
 ```
 
 ### 2. Install dependencies
