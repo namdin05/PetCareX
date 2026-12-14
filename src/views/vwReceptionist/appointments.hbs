@@ -1,0 +1,96 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center pt-4 mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0"><i class="bi bi-calendar-check text-primary me-2"></i>Lịch hẹn chi nhánh</h1>
+        <p class="text-muted mb-0">{{#if (or query.all query.status)}}Hiển thị theo bộ lọc{{else}}Đang hiển thị các lịch cần xử lý (chưa hoàn thành / chưa huỷ){{/if}}</p>
+    </div>
+    <a href="/receptionist/appointments/new" class="btn btn-primary"><i class="bi bi-calendar-plus me-1"></i>Đặt lịch mới</a>
+</div>
+
+<div class="card card-modern mb-4">
+    <div class="card-body">
+        <form method="get" action="/receptionist/appointments" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Từ khoá</label>
+                <input type="text" name="keyword" class="form-control" value="{{query.keyword}}" placeholder="Khách, thú cưng, SĐT, bác sĩ...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Tìm theo</label>
+                <select name="field" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="id" {{#if (eq query.field "id")}}selected{{/if}}>Mã lịch hẹn</option>
+                    <option value="customer" {{#if (eq query.field "customer")}}selected{{/if}}>Khách hàng</option>
+                    <option value="pet" {{#if (eq query.field "pet")}}selected{{/if}}>Thú cưng</option>
+                    <option value="doctor" {{#if (eq query.field "doctor")}}selected{{/if}}>Bác sĩ</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Trạng thái</label>
+                <select name="status" class="form-select">
+                    <option value="">Tất cả</option>
+                    {{#each statuses}}
+                    <option value="{{this}}" {{#if (eq this @root.query.status)}}selected{{/if}}>{{statusLabel this}}</option>
+                    {{/each}}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Ngày</label>
+                <input type="date" name="date" class="form-control" value="{{query.date}}">
+            </div>
+            <div class="col-md-3">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="all" value="1" id="all" {{#if query.all}}checked{{/if}}>
+                    <label class="form-check-label small" for="all">Hiện cả lịch đã xong / đã huỷ</label>
+                </div>
+                <button class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Lọc</button>
+                <a href="/receptionist/appointments" class="btn btn-light">Xoá lọc</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card card-modern">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-modern table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Ngày giờ</th>
+                        <th>Khách hàng</th>
+                        <th>Thú cưng</th>
+                        <th>Bác sĩ</th>
+                        <th>Ghi chú</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each appointments}}
+                    <tr>
+                        <td class="text-muted">#{{appointment_id}}</td>
+                        <td class="text-nowrap">{{formatDate appointment_date}} <b>{{formatTime appointment_time}}</b></td>
+                        <td>{{customer_name}}<div class="small text-muted">{{phone_number}}</div></td>
+                        <td>{{pet_name}} <span class="small text-muted">({{species}})</span></td>
+                        <td>{{#if doctor_name}}{{doctor_name}}{{else}}<span class="text-muted fst-italic">Chưa phân công</span>{{/if}}</td>
+                        <td class="small text-muted">{{note}}</td>
+                        <td>
+                            <span class="badge bg-{{statusBadge status}}">{{statusLabel status}}</span>
+                            {{#if invoice_id}}<div class="small mt-1"><a href="/receptionist/invoices/{{invoice_id}}" class="text-decoration-none">HĐ #{{invoice_id}}</a></div>{{/if}}
+                        </td>
+                        <td class="text-end">
+                            {{#if (or (eq status "Scheduled") (eq status "Confirmed"))}}
+                            <a href="/receptionist/appointments/{{appointment_id}}/edit" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil me-1"></i>Sửa
+                            </a>
+                            {{/if}}
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="8" class="text-center text-muted py-4">Không có lịch hẹn nào.</td></tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+        {{> pagination}}
+    </div>
+</div>

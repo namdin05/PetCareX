@@ -1,0 +1,80 @@
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h3 class="fw-bold mb-0"><i class="bi bi-calendar-check text-primary me-2"></i>Lịch hẹn của tôi</h3>
+        <a href="/customer/appointments/new" class="btn btn-primary"><i class="bi bi-calendar-plus me-1"></i>Đặt lịch mới</a>
+    </div>
+
+    <ul class="nav nav-pills mb-3">
+        <li class="nav-item"><a class="nav-link {{#if (eq filter "all")}}active{{/if}}" href="/customer/appointments">Tất cả</a></li>
+        <li class="nav-item"><a class="nav-link {{#if (eq filter "upcoming")}}active{{/if}}" href="/customer/appointments?filter=upcoming">Sắp tới</a></li>
+        <li class="nav-item"><a class="nav-link {{#if (eq filter "past")}}active{{/if}}" href="/customer/appointments?filter=past">Đã qua</a></li>
+    </ul>
+
+    <div class="card card-modern">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Mã</th>
+                            <th>Ngày giờ</th>
+                            <th>Thú cưng</th>
+                            <th>Chi nhánh / Bác sĩ</th>
+                            <th>Dịch vụ</th>
+                            <th>Trạng thái</th>
+                            <th>Hoá đơn</th>
+                            <th class="text-end pe-4">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each appointments}}
+                        <tr>
+                            <td class="ps-4">#{{appointment_id}}</td>
+                            <td>
+                                <div class="fw-semibold">{{formatDate appointment_date}}</div>
+                                <div class="small text-primary">{{formatTime appointment_time}}</div>
+                            </td>
+                            <td><i class="fas fa-paw text-warning me-1"></i>{{pet_name}}</td>
+                            <td>
+                                <div>{{branch_name}}</div>
+                                <div class="small text-muted">{{#if doctor_name}}BS. {{doctor_name}}{{else}}Chưa phân công{{/if}}</div>
+                            </td>
+                            <td class="small">
+                                {{#each services}}<div>{{service_name}}</div>{{else}}<span class="text-muted">—</span>{{/each}}
+                            </td>
+                            <td><span class="badge bg-{{statusBadge status}}">{{statusLabel status}}</span></td>
+                            <td>
+                                {{#if invoice_id}}
+                                    <span class="badge bg-{{statusBadge payment_status}}">{{statusLabel payment_status}}</span>
+                                    <div class="small text-muted">{{formatCurrency (subtract total_price discount)}} đ</div>
+                                {{else}}
+                                    <span class="text-muted small">—</span>
+                                {{/if}}
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="/customer/appointments/{{appointment_id}}" class="btn btn-sm btn-outline-primary" title="Chi tiết"><i class="bi bi-eye"></i></a>
+                                    {{#if (eq payment_status "Pending")}}
+                                    <a href="/customer/appointments/{{appointment_id}}#invoice" class="btn btn-sm btn-success" title="Thanh toán"><i class="bi bi-credit-card me-1"></i>Thanh toán</a>
+                                    {{/if}}
+                                    {{#if (or (eq status "Scheduled") (eq status "Confirmed"))}}
+                                    <form method="post" action="/customer/appointments/{{appointment_id}}/cancel" class="m-0" data-confirm="Huỷ lịch hẹn #{{appointment_id}}?">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Huỷ lịch"><i class="bi bi-x-circle"></i></button>
+                                    </form>
+                                    {{/if}}
+                                </div>
+                            </td>
+                        </tr>
+                        {{else}}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-5">
+                                <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>Không có lịch hẹn nào.
+                            </td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

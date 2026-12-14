@@ -1,0 +1,155 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center pt-4 mb-4 gap-2 no-print">
+    <div>
+        <h1 class="h3 fw-bold mb-0"><i class="bi bi-receipt text-primary me-2"></i>Hoá đơn #{{invoice.invoice_id}}</h1>
+        <p class="text-muted mb-0">{{invoice.invoice_type}} - {{formatDateTime invoice.invoice_date}}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>In hoá đơn</button>
+        <a href="{{backUrl}}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Quay lại</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="{{#if canEdit}}col-lg-8{{else}}col-12{{/if}}">
+        <div class="card card-modern invoice-sheet">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div>
+                        <div class="h4 fw-bold text-primary mb-1"><i class="fas fa-paw me-2"></i>PetCare</div>
+                        <div class="small text-muted">{{#if invoice.branch_name}}Chi nhánh: {{invoice.branch_name}}{{/if}}</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="h5 fw-bold mb-1">HOÁ ĐƠN #{{invoice.invoice_id}}</div>
+                        <div class="small text-muted">{{formatDateTime invoice.invoice_date}}</div>
+                        <span class="badge bg-{{statusBadge invoice.payment_status}} mt-1">{{statusLabel invoice.payment_status}}</span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4 small">
+                    <div class="col-sm-6">
+                        <div class="text-muted text-uppercase fw-semibold mb-1">Khách hàng</div>
+                        <div class="fw-semibold">{{invoice.customer_name}}</div>
+                        <div>{{invoice.phone_number}}</div>
+                        {{#if invoice.pet_name}}<div><i class="fas fa-paw me-1 text-muted"></i>Thú cưng: {{invoice.pet_name}}</div>{{/if}}
+                    </div>
+                    <div class="col-sm-6 text-sm-end">
+                        <div class="text-muted text-uppercase fw-semibold mb-1">Thông tin</div>
+                        <div>Loại: {{invoice.invoice_type}}</div>
+                        {{#if invoice.appointment_id}}<div>Lịch hẹn: #{{invoice.appointment_id}}</div>{{/if}}
+                        {{#if invoice.doctor_name}}<div>Bác sĩ: {{invoice.doctor_name}}</div>{{/if}}
+                        <div>Nhân viên xử lý: {{#if invoice.staff_name}}{{invoice.staff_name}}{{else}}<i class="text-muted">Chưa có</i>{{/if}}</div>
+                    </div>
+                </div>
+
+                <table class="table table-sm align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nội dung</th>
+                            <th class="text-center">SL</th>
+                            <th class="text-end">Đơn giá</th>
+                            <th class="text-end">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each invoice.services}}
+                        <tr>
+                            <td>{{service_name}}{{#if (gt line_discount 0)}} <span class="small text-success">(giảm {{formatCurrency line_discount}} đ)</span>{{/if}}</td>
+                            <td class="text-center">1</td>
+                            <td class="text-end">{{formatCurrency unit_price}} đ</td>
+                            <td class="text-end">{{formatCurrency line_total}} đ</td>
+                        </tr>
+                        {{/each}}
+                        {{#each invoice.products}}
+                        <tr>
+                            <td>{{product_name}}</td>
+                            <td class="text-center">{{quantity}}</td>
+                            <td class="text-end">{{formatCurrency unit_price}} đ</td>
+                            <td class="text-end">{{formatCurrency line_total}} đ</td>
+                        </tr>
+                        {{/each}}
+                        {{#unless (or invoice.services.length invoice.products.length)}}
+                        <tr><td colspan="4" class="text-center text-muted">Hoá đơn không có dòng nào.</td></tr>
+                        {{/unless}}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" class="text-end">Tổng cộng</td>
+                            <td class="text-end">{{formatCurrency invoice.total_price}} đ</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end">Giảm giá</td>
+                            <td class="text-end text-success">- {{formatCurrency invoice.discount}} đ</td>
+                        </tr>
+                        <tr class="fs-5">
+                            <td colspan="3" class="text-end fw-bold">Thực thu</td>
+                            <td class="text-end fw-bold text-primary">{{formatCurrency invoice.net_amount}} đ</td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div class="row small text-muted">
+                    <div class="col-sm-6">
+                        Phương thức:
+                        {{#if invoice.payment_method}}{{#if (eq invoice.payment_method "Cash")}}Tiền mặt{{else if (eq invoice.payment_method "Card")}}Thẻ{{else}}Chuyển khoản{{/if}}{{else}}-{{/if}}
+                    </div>
+                    <div class="col-sm-6 text-sm-end">
+                        {{#if invoice.payment_date}}Ngày thanh toán: {{formatDateTime invoice.payment_date}}{{/if}}
+                        {{#if (gt invoice.loyalty_points_earned 0)}}<div>Điểm tích luỹ: +{{invoice.loyalty_points_earned}}</div>{{/if}}
+                    </div>
+                </div>
+                <p class="text-center small text-muted mt-4 mb-0 print-only">Cảm ơn quý khách đã sử dụng dịch vụ của PetCare!</p>
+            </div>
+        </div>
+    </div>
+
+    {{#if canEdit}}
+    <div class="col-lg-4 no-print">
+        <div class="card card-modern">
+            <div class="card-header bg-white border-0 pt-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-pencil-square me-2"></i>Cập nhật hoá đơn</h6>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{editAction}}" data-confirm="Lưu thay đổi cho hoá đơn #{{invoice.invoice_id}}?">
+                    <div class="mb-3">
+                        <label class="form-label" for="discount">Giảm giá (đ)</label>
+                        <input type="number" class="form-control" id="discount" name="discount" min="0" max="{{invoice.total_price}}" step="any" value="{{invoice.discount}}">
+                        <div class="form-text">Tối đa {{formatCurrency invoice.total_price}} đ</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="payment_method">Phương thức thanh toán</label>
+                        <select class="form-select" id="payment_method" name="payment_method">
+                            {{#each paymentMethods}}
+                            <option value="{{this}}" {{#if (eq this @root.invoice.payment_method)}}selected{{/if}}>{{#if (eq this "Cash")}}Tiền mặt{{else if (eq this "Card")}}Thẻ{{else}}Chuyển khoản{{/if}}</option>
+                            {{/each}}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="payment_status">Trạng thái</label>
+                        <select class="form-select" id="payment_status" name="payment_status">
+                            <option value="Pending" {{#if (eq invoice.payment_status "Pending")}}selected{{/if}}>Chờ thanh toán</option>
+                            <option value="Paid" {{#if (eq invoice.payment_status "Paid")}}selected{{/if}}>Đã thanh toán</option>
+                            <option value="Cancelled" {{#if (eq invoice.payment_status "Cancelled")}}selected{{/if}}>Đã huỷ</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-save me-1"></i>Lưu</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {{/if}}
+</div>
+
+{{#section 'css'}}
+<style>
+    .print-only { display: none; }
+    @media print {
+        .no-print, .navbar, .sidebar, #sidebarMenu, .alert, .btn { display: none !important; }
+        .print-only { display: block; }
+        main, .content-wrapper { margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; flex: 0 0 100% !important; }
+        body { background: #fff !important; padding-top: 0 !important; }
+        .row > [class*="col-"] { width: 100% !important; flex: 0 0 100% !important; max-width: 100% !important; }
+        .card-modern, .invoice-sheet { box-shadow: none !important; border: none !important; transform: none !important; }
+        .badge { border: 1px solid #999; color: #000 !important; background: transparent !important; }
+    }
+</style>
+{{/section}}

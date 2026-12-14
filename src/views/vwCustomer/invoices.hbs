@@ -1,0 +1,70 @@
+<div class="container py-4">
+    <h3 class="fw-bold mb-4"><i class="bi bi-receipt text-primary me-2"></i>Hoá đơn của tôi</h3>
+
+    {{#each invoices}}
+    <div class="card card-modern mb-3">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                    <h6 class="fw-bold mb-1">
+                        Hoá đơn #{{invoice_id}}
+                        <span class="badge {{#if appointment_id}}bg-primary-subtle text-primary{{else}}bg-warning-subtle text-warning-emphasis{{/if}} ms-1">{{invoice_type}}</span>
+                    </h6>
+                    <div class="small text-muted">
+                        <i class="bi bi-clock me-1"></i>{{formatDateTime invoice_date}}
+                        {{#if branch_name}} · <i class="bi bi-geo-alt me-1"></i>{{branch_name}}{{/if}}
+                        {{#if pet_name}} · <i class="fas fa-paw me-1"></i>{{pet_name}}{{/if}}
+                        {{#if appointment_id}} · <a href="/customer/appointments/{{appointment_id}}" class="text-decoration-none">Lịch hẹn #{{appointment_id}}</a>{{/if}}
+                    </div>
+                </div>
+                <span class="badge bg-{{statusBadge payment_status}} fs-6">{{statusLabel payment_status}}</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-2">
+                    <thead class="table-light"><tr><th>Mục</th><th class="text-center">SL</th><th class="text-end">Đơn giá</th><th class="text-end">Thành tiền</th></tr></thead>
+                    <tbody>
+                        {{#each services}}
+                        <tr><td><i class="bi bi-heart-pulse text-primary me-1"></i>{{service_name}}</td><td class="text-center">1</td><td class="text-end">—</td><td class="text-end">{{formatCurrency line_total}} đ</td></tr>
+                        {{/each}}
+                        {{#each products}}
+                        <tr><td><i class="bi bi-bag text-warning me-1"></i>{{product_name}}</td><td class="text-center">{{quantity}}</td><td class="text-end">{{formatCurrency unit_price}} đ</td><td class="text-end">{{formatCurrency line_total}} đ</td></tr>
+                        {{/each}}
+                        {{#unless (or services.length products.length)}}
+                        <tr><td colspan="4" class="text-muted text-center">Không có chi tiết.</td></tr>
+                        {{/unless}}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6 small">
+                    {{#if payment_method}}<div><span class="text-muted">Phương thức:</span>
+                        {{#if (eq payment_method "Cash")}}Tiền mặt{{else if (eq payment_method "Card")}}Thẻ{{else if (eq payment_method "Transfer")}}Chuyển khoản{{else}}{{payment_method}}{{/if}}</div>{{/if}}
+                    {{#if loyalty_points_earned}}<div><span class="text-muted">Điểm tích luỹ:</span> +{{loyalty_points_earned}}</div>{{/if}}
+                    {{#if payment_date}}<div><span class="text-muted">Ngày thanh toán:</span> {{formatDateTime payment_date}}</div>{{/if}}
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-between small"><span class="text-muted">Tổng tiền</span><span>{{formatCurrency total_price}} đ</span></div>
+                    {{#if (gt discount 0)}}<div class="d-flex justify-content-between small"><span class="text-muted">Giảm giá</span><span>- {{formatCurrency discount}} đ</span></div>{{/if}}
+                    <div class="d-flex justify-content-between fw-bold border-top mt-1 pt-1"><span>Thực trả</span><span class="text-primary">{{formatCurrency net_amount}} đ</span></div>
+                </div>
+            </div>
+
+            {{#if (eq payment_status "Pending")}}
+            <form method="post" action="/customer/invoices/{{invoice_id}}/pay" class="d-flex justify-content-end gap-2 mt-3"
+                  data-confirm="Xác nhận thanh toán hoá đơn #{{invoice_id}}?">
+                <select name="payment_method" class="form-select form-select-sm w-auto">
+                    {{#each @root.paymentMethods}}
+                    <option value="{{this}}">{{#if (eq this "Cash")}}Tiền mặt{{else if (eq this "Card")}}Thẻ{{else if (eq this "Transfer")}}Chuyển khoản{{else}}{{this}}{{/if}}</option>
+                    {{/each}}
+                </select>
+                <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-credit-card me-1"></i>Thanh toán</button>
+            </form>
+            {{/if}}
+        </div>
+    </div>
+    {{else}}
+    <div class="card card-modern"><div class="card-body text-center text-muted py-5"><i class="bi bi-receipt fs-1 d-block mb-2"></i>Bạn chưa có hoá đơn nào.</div></div>
+    {{/each}}
+</div>

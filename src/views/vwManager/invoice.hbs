@@ -1,0 +1,82 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0"><i class="bi bi-receipt text-primary me-2"></i>Hoá đơn chi nhánh</h1>
+</div>
+
+<div class="card card-modern mb-4">
+    <div class="card-body">
+        <form method="GET" action="/manager/invoices" class="row g-2 align-items-center">
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">Mọi trạng thái</option>
+                    <option value="Pending" {{#if (eq query.status "Pending")}}selected{{/if}}>{{statusLabel "Pending"}}</option>
+                    <option value="Paid" {{#if (eq query.status "Paid")}}selected{{/if}}>{{statusLabel "Paid"}}</option>
+                    <option value="Cancelled" {{#if (eq query.status "Cancelled")}}selected{{/if}}>{{statusLabel "Cancelled"}}</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="type" class="form-select">
+                    <option value="">Mọi loại</option>
+                    <option value="service" {{#if (eq query.type "service")}}selected{{/if}}>Dịch vụ</option>
+                    <option value="product" {{#if (eq query.type "product")}}selected{{/if}}>Sản phẩm</option>
+                </select>
+            </div>
+            <div class="col-md-5">
+                <input type="text" name="keyword" class="form-control" placeholder="Mã hoá đơn, tên/SĐT khách hàng, tên thú cưng..." value="{{query.keyword}}">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-funnel me-1"></i>Lọc</button>
+                {{#if (or query.status query.type query.keyword)}}<a href="/manager/invoices" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>{{/if}}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card card-modern">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-modern align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Ngày lập</th>
+                        <th>Khách hàng</th>
+                        <th>Loại</th>
+                        <th>Nhân viên xử lý</th>
+                        <th class="text-end">Thành tiền</th>
+                        <th>Thanh toán</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each invoices}}
+                    <tr>
+                        <td class="fw-semibold">#{{invoice_id}}</td>
+                        <td>{{formatDate invoice_date}}</td>
+                        <td>{{customer_name}}<div class="small text-muted">{{phone_number}}</div></td>
+                        <td>
+                            {{#if appointment_id}}<span class="badge bg-primary bg-opacity-10 text-primary">{{invoice_type}}</span>
+                            <div class="small text-muted">{{pet_name}}{{#if doctor_name}} · {{doctor_name}}{{/if}}</div>
+                            {{else}}<span class="badge bg-success bg-opacity-10 text-success">{{invoice_type}}</span>{{/if}}
+                        </td>
+                        <td>{{#if staff_name}}{{staff_name}}{{else}}<span class="text-muted">-</span>{{/if}}</td>
+                        <td class="text-end">
+                            <div class="fw-semibold">{{formatCurrency net_amount}} đ</div>
+                            {{#if (gt discount 0)}}<small class="text-muted">Giảm {{formatCurrency discount}} đ</small>{{/if}}
+                        </td>
+                        <td>
+                            <span class="badge bg-{{statusBadge payment_status}}">{{statusLabel payment_status}}</span>
+                            {{#if payment_method}}<div class="small text-muted">{{#if (eq payment_method "Cash")}}Tiền mặt{{else if (eq payment_method "Card")}}Thẻ{{else if (eq payment_method "Transfer")}}Chuyển khoản{{else}}{{payment_method}}{{/if}}</div>{{/if}}
+                        </td>
+                        <td class="text-end">
+                            <a href="/manager/invoices/{{invoice_id}}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye me-1"></i>Chi tiết</a>
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="8" class="text-center text-muted py-4">Không có hoá đơn nào.</td></tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+        {{> pagination}}
+    </div>
+</div>

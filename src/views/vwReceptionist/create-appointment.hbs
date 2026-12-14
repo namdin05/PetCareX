@@ -1,0 +1,133 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center pt-4 mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0"><i class="bi bi-calendar-plus text-primary me-2"></i>Đặt lịch hộ khách hàng</h1>
+        <p class="text-muted mb-0">Bước 1: tìm thú cưng. Bước 2: chọn dịch vụ, bác sĩ và thời gian.</p>
+    </div>
+    <a href="/receptionist/appointments" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Danh sách lịch hẹn</a>
+</div>
+
+<div class="card card-modern mb-4">
+    <div class="card-header bg-white border-0 pt-3">
+        <h6 class="fw-bold mb-0"><span class="badge bg-primary me-2">1</span>Tìm thú cưng</h6>
+    </div>
+    <div class="card-body">
+        <form method="get" action="/receptionist/appointments/new" class="row g-2">
+            <div class="col">
+                <input type="text" name="keyword" class="form-control" value="{{keyword}}" placeholder="Tên thú cưng, tên / SĐT / CCCD / tên đăng nhập của chủ...">
+            </div>
+            <div class="col-auto"><button class="btn btn-primary"><i class="bi bi-search me-1"></i>Tìm</button></div>
+        </form>
+
+        {{#if searched}}
+        <div class="table-responsive mt-3">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>Thú cưng</th><th>Loài / Giống</th><th>Chủ nuôi</th><th>Điện thoại</th><th></th></tr></thead>
+                <tbody>
+                    {{#each pets}}
+                    <tr class="{{#if (eq pet_id @root.selectedPet.pet_id)}}table-primary{{/if}}">
+                        <td class="fw-semibold">{{name}} <span class="text-muted small">#{{pet_id}}</span></td>
+                        <td>{{species}}{{#if breed}} / {{breed}}{{/if}}</td>
+                        <td>{{owner_name}} <span class="small text-muted">({{owner_username}})</span></td>
+                        <td>{{phone_number}}</td>
+                        <td class="text-end">
+                            <a href="/receptionist/appointments/new?pet_id={{pet_id}}&keyword={{encode @root.keyword}}" class="btn btn-sm btn-outline-primary">Chọn</a>
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="5" class="text-center text-muted py-3">Không tìm thấy thú cưng phù hợp.</td></tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+        {{/if}}
+    </div>
+</div>
+
+{{#if selectedPet}}
+<div class="card card-modern">
+    <div class="card-header bg-white border-0 pt-3">
+        <h6 class="fw-bold mb-0"><span class="badge bg-primary me-2">2</span>Thông tin lịch hẹn</h6>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info d-flex align-items-center">
+            <i class="fas fa-paw fa-2x me-3 opacity-50"></i>
+            <div>
+                <div class="fw-bold">{{selectedPet.name}} ({{selectedPet.species}}{{#if selectedPet.breed}} / {{selectedPet.breed}}{{/if}})</div>
+                <small>Chủ: {{selectedPet.owner_name}} - {{selectedPet.owner_phone}}</small>
+            </div>
+        </div>
+
+        <form method="post" action="/receptionist/appointments/new" id="apptForm">
+            <input type="hidden" name="pet_id" value="{{selectedPet.pet_id}}">
+
+            <label class="form-label fw-semibold">Dịch vụ <span class="text-danger">*</span></label>
+            <div class="row g-2 mb-3">
+                {{#each services}}
+                <div class="col-md-6">
+                    <label class="border rounded-3 p-2 d-flex align-items-start gap-2 h-100" style="cursor:pointer">
+                        <input class="form-check-input mt-1" type="checkbox" name="services" value="{{service_id}}"
+                            {{#each @root.form.services}}{{#if (eq this ../service_id)}}checked{{/if}}{{/each}}
+                            {{#if (eq @root.form.services service_id)}}checked{{/if}}>
+                        <span>
+                            <span class="fw-semibold">{{service_name}}</span>
+                            <span class="text-primary small ms-1">{{formatCurrency base_price}} đ</span>
+                            {{#if description}}<span class="d-block small text-muted">{{description}}</span>{{/if}}
+                        </span>
+                    </label>
+                </div>
+                {{else}}
+                <div class="col-12 text-muted">Chi nhánh chưa cung cấp dịch vụ nào.</div>
+                {{/each}}
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold" for="staff_username">Bác sĩ</label>
+                    <select class="form-select" id="staff_username" name="staff_username">
+                        <option value="">-- Chưa phân công --</option>
+                        {{#each doctors}}
+                        <option value="{{username}}" {{#if (eq username @root.form.staff_username)}}selected{{/if}}>
+                            {{full_name}}{{#if specialization}} ({{specialization}}){{/if}}
+                        </option>
+                        {{/each}}
+                    </select>
+                    <div class="form-text">Chọn bác sĩ sẽ xác nhận lịch ngay.</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold" for="appointment_date">Ngày hẹn <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control" id="appointment_date" name="appointment_date" min="{{today}}"
+                        value="{{#if form.appointment_date}}{{form.appointment_date}}{{else}}{{today}}{{/if}}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold" for="appointment_time">Giờ hẹn <span class="text-danger">*</span></label>
+                    <input type="time" class="form-control" id="appointment_time" name="appointment_time" min="07:00" max="20:00"
+                        value="{{form.appointment_time}}" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold" for="note">Ghi chú</label>
+                    <textarea class="form-control" id="note" name="note" rows="2" placeholder="Triệu chứng, yêu cầu của khách...">{{form.note}}</textarea>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <a href="/receptionist/appointments/new" class="btn btn-light">Huỷ</a>
+                <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check-lg me-1"></i>Tạo lịch hẹn</button>
+            </div>
+        </form>
+    </div>
+</div>
+{{/if}}
+
+{{#section 'js'}}
+<script>
+const apptForm = document.getElementById('apptForm');
+if (apptForm) {
+    apptForm.addEventListener('submit', function (e) {
+        if (!apptForm.querySelector('input[name="services"]:checked')) {
+            e.preventDefault();
+            Swal.fire({ icon: 'warning', text: 'Vui lòng chọn ít nhất một dịch vụ.' });
+        }
+    });
+}
+</script>
+{{/section}}

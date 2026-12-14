@@ -1,0 +1,20 @@
+{{#if pagination}}
+<div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
+    <small class="text-muted">Hiển thị {{pagination.from}}–{{pagination.to}} / {{pagination.total}} bản ghi</small>
+    {{#if (gt pagination.totalPages 1)}}
+    <nav>
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item {{#unless pagination.hasPrev}}disabled{{/unless}}">
+                <a class="page-link" href="{{pagination.prevUrl}}">&laquo;</a>
+            </li>
+            {{#each pagination.pages}}
+            <li class="page-item {{#if active}}active{{/if}}"><a class="page-link" href="{{url}}">{{number}}</a></li>
+            {{/each}}
+            <li class="page-item {{#unless pagination.hasNext}}disabled{{/unless}}">
+                <a class="page-link" href="{{pagination.nextUrl}}">&raquo;</a>
+            </li>
+        </ul>
+    </nav>
+    {{/if}}
+</div>
+{{/if}}

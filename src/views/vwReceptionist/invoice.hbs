@@ -1,0 +1,108 @@
+<div class="pt-4 mb-4">
+    <h1 class="h3 fw-bold mb-0"><i class="bi bi-receipt text-primary me-2"></i>Hoá đơn dịch vụ</h1>
+    <p class="text-muted mb-0">Nhận xử lý hoá đơn sau khám và xác nhận thanh toán cho khách.</p>
+</div>
+
+<div class="card card-modern mb-4">
+    <div class="card-header bg-white border-0 pt-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-inbox me-2 text-warning"></i>Hoá đơn chờ nhận ({{pendingInvoices.length}})</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-modern table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Mã</th>
+                        <th>Ngày tạo</th>
+                        <th>Khách hàng</th>
+                        <th>Thú cưng</th>
+                        <th>Bác sĩ</th>
+                        <th class="text-end">Tổng tiền</th>
+                        <th class="text-end pe-4"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each pendingInvoices}}
+                    <tr>
+                        <td class="ps-4"><a href="/receptionist/invoices/{{invoice_id}}" class="text-decoration-none">#{{invoice_id}}</a></td>
+                        <td>{{formatDateTime invoice_date}}</td>
+                        <td>{{customer_name}}<div class="small text-muted">{{phone_number}}</div></td>
+                        <td>{{pet_name}}</td>
+                        <td>{{doctor_name}}</td>
+                        <td class="text-end fw-semibold">{{formatCurrency total_price}} đ</td>
+                        <td class="text-end pe-4">
+                            <form method="post" action="/receptionist/invoices/{{invoice_id}}/assign" class="d-inline">
+                                <button class="btn btn-sm btn-primary"><i class="bi bi-hand-index me-1"></i>Nhận xử lý</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="7" class="text-center text-muted py-4">Không có hoá đơn nào đang chờ.</td></tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card card-modern">
+    <div class="card-header bg-white border-0 pt-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-person-check me-2 text-success"></i>Hoá đơn tôi xử lý</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Mã</th>
+                        <th>Ngày</th>
+                        <th>Khách hàng</th>
+                        <th>Loại</th>
+                        <th class="text-end">Tổng / Thực thu</th>
+                        <th>Trạng thái</th>
+                        <th class="pe-4" style="min-width: 360px">Thanh toán</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each myInvoices}}
+                    <tr>
+                        <td class="ps-4"><a href="/receptionist/invoices/{{invoice_id}}" class="text-decoration-none">#{{invoice_id}}</a></td>
+                        <td class="small">{{formatDateTime invoice_date}}</td>
+                        <td>{{customer_name}}{{#if pet_name}}<div class="small text-muted"><i class="fas fa-paw me-1"></i>{{pet_name}}</div>{{/if}}</td>
+                        <td><span class="badge bg-light text-dark border">{{invoice_type}}</span></td>
+                        <td class="text-end">
+                            <div class="small text-muted">{{formatCurrency total_price}} đ</div>
+                            <div class="fw-semibold">{{formatCurrency net_amount}} đ</div>
+                        </td>
+                        <td><span class="badge bg-{{statusBadge payment_status}}">{{statusLabel payment_status}}</span></td>
+                        <td class="pe-4">
+                            {{#if (eq payment_status "Pending")}}
+                            <form method="post" action="/receptionist/invoices/{{invoice_id}}/payment" class="d-flex gap-2"
+                                  data-confirm="Xác nhận khách đã thanh toán hoá đơn #{{invoice_id}}?">
+                                <div class="input-group input-group-sm" style="max-width: 160px">
+                                    <span class="input-group-text">Giảm</span>
+                                    <input type="number" name="discount" class="form-control" min="0" max="{{total_price}}" step="any" value="{{discount}}">
+                                </div>
+                                <select name="payment_method" class="form-select form-select-sm" style="max-width: 130px">
+                                    {{#each @root.paymentMethods}}
+                                    <option value="{{this}}" {{#if (eq this ../payment_method)}}selected{{/if}}>{{#if (eq this "Cash")}}Tiền mặt{{else if (eq this "Card")}}Thẻ{{else}}Chuyển khoản{{/if}}</option>
+                                    {{/each}}
+                                </select>
+                                <button class="btn btn-sm btn-success text-nowrap"><i class="bi bi-cash-coin me-1"></i>Đã thu</button>
+                            </form>
+                            {{else}}
+                            <span class="small text-muted">
+                                {{#if payment_method}}{{#if (eq payment_method "Cash")}}Tiền mặt{{else if (eq payment_method "Card")}}Thẻ{{else}}Chuyển khoản{{/if}}{{/if}}
+                                {{#if payment_date}} - {{formatDateTime payment_date}}{{/if}}
+                            </span>
+                            {{/if}}
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="7" class="text-center text-muted py-4">Bạn chưa nhận hoá đơn nào.</td></tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,135 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0"><i class="bi bi-person-vcard text-primary me-2"></i>Chi tiết khách hàng</h1>
+    <a href="/manager/customers" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Quay lại</a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card card-modern h-100">
+            <div class="card-body text-center">
+                <span class="rounded-circle bg-primary text-white fw-bold d-inline-flex align-items-center justify-content-center mb-3 fs-3" style="width:72px;height:72px">{{getInitial customer.full_name}}</span>
+                <h5 class="fw-bold mb-0">{{customer.full_name}}</h5>
+                <div class="text-muted mb-2">@{{customer.username}}</div>
+                {{#if (eq customer.membership_level "VIP")}}<span class="badge bg-warning text-dark"><i class="bi bi-gem me-1"></i>VIP</span>
+                {{else if (eq customer.membership_level "Friendly")}}<span class="badge bg-info text-dark"><i class="bi bi-star me-1"></i>Friendly</span>
+                {{else}}<span class="badge bg-secondary">{{customer.membership_level}}</span>{{/if}}
+                <div class="row mt-3 g-2">
+                    <div class="col-6">
+                        <div class="border rounded p-2">
+                            <div class="small text-muted">Điểm tích luỹ</div>
+                            <div class="fw-bold">{{formatNumber customer.loyalty_points}}</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="border rounded p-2">
+                            <div class="small text-muted">Chi tiêu năm</div>
+                            <div class="fw-bold">{{formatCurrency customer.total_spending_year}} đ</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card card-modern h-100">
+            <div class="card-body">
+                <h6 class="fw-bold text-primary mb-3">Thông tin cá nhân</h6>
+                <div class="row g-3">
+                    <div class="col-md-6"><div class="small text-muted">Email</div><div>{{#if customer.email}}{{customer.email}}{{else}}-{{/if}}</div></div>
+                    <div class="col-md-6"><div class="small text-muted">Số điện thoại</div><div>{{#if customer.phone_number}}{{customer.phone_number}}{{else}}-{{/if}}</div></div>
+                    <div class="col-md-6"><div class="small text-muted">Giới tính</div><div>{{#if (eq customer.gender "M")}}Nam{{else if (eq customer.gender "F")}}Nữ{{else}}-{{/if}}</div></div>
+                    <div class="col-md-6"><div class="small text-muted">Ngày sinh</div><div>{{#if customer.date_of_birth}}{{formatDate customer.date_of_birth}}{{else}}-{{/if}}</div></div>
+                    <div class="col-md-6"><div class="small text-muted">CCCD</div><div>{{#if customer.cccd}}{{customer.cccd}}{{else}}-{{/if}}</div></div>
+                    <div class="col-md-6"><div class="small text-muted">Địa chỉ</div><div>{{#if customer.address}}{{customer.address}}{{else}}-{{/if}}</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-modern mb-4">
+    <div class="card-header bg-white border-0 pt-3"><h6 class="fw-bold mb-0"><i class="fas fa-paw text-primary me-2"></i>Thú cưng ({{pets.length}})</h6></div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle mb-0">
+                <thead><tr><th>Tên</th><th>Loài</th><th>Giống</th><th>Giới tính</th><th>Ngày sinh</th><th>Cân nặng</th><th>Sức khoẻ</th></tr></thead>
+                <tbody>
+                    {{#each pets}}
+                    <tr>
+                        <td class="fw-semibold">{{name}}</td>
+                        <td>{{species}}</td>
+                        <td>{{breed}}</td>
+                        <td>{{sex}}</td>
+                        <td>{{formatDate day_born}}</td>
+                        <td>{{#if weight}}{{weight}} kg{{/if}}</td>
+                        <td>{{health_status}}</td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="7" class="text-center text-muted py-3">Chưa có thú cưng.</td></tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card card-modern mb-4">
+    <div class="card-header bg-white border-0 pt-3"><h6 class="fw-bold mb-0"><i class="bi bi-calendar-check text-primary me-2"></i>Lịch hẹn ({{appointments.length}})</h6></div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle mb-0">
+                <thead><tr><th>#</th><th>Ngày giờ</th><th>Thú cưng</th><th>Chi nhánh</th><th>Bác sĩ</th><th>Dịch vụ</th><th>Trạng thái</th><th></th></tr></thead>
+                <tbody>
+                    {{#each appointments}}
+                    <tr>
+                        <td>#{{appointment_id}}</td>
+                        <td>{{formatDate appointment_date}} <span class="text-muted">{{formatTime appointment_time}}</span></td>
+                        <td>{{pet_name}}</td>
+                        <td>{{branch_name}}</td>
+                        <td>{{#if doctor_name}}{{doctor_name}}{{else}}<span class="text-muted">Chưa phân công</span>{{/if}}</td>
+                        <td class="small">{{#each services}}{{service_name}}{{#unless @last}}, {{/unless}}{{/each}}</td>
+                        <td><span class="badge bg-{{statusBadge status}}">{{statusLabel status}}</span></td>
+                        <td class="text-end">
+                            {{#if (eq branch_id @root.authUser.branch_id)}}
+                            <a href="/manager/appointments/{{appointment_id}}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+                            {{/if}}
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="8" class="text-center text-muted py-3">Chưa có lịch hẹn.</td></tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card card-modern">
+    <div class="card-header bg-white border-0 pt-3"><h6 class="fw-bold mb-0"><i class="bi bi-receipt text-primary me-2"></i>Hoá đơn ({{invoices.length}})</h6></div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle mb-0">
+                <thead><tr><th>#</th><th>Ngày</th><th>Loại</th><th>Chi nhánh</th><th class="text-end">Thành tiền</th><th>Trạng thái</th><th></th></tr></thead>
+                <tbody>
+                    {{#each invoices}}
+                    <tr>
+                        <td>#{{invoice_id}}</td>
+                        <td>{{formatDate invoice_date}}</td>
+                        <td>{{invoice_type}}</td>
+                        <td>{{branch_name}}</td>
+                        <td class="text-end fw-semibold">{{formatCurrency net_amount}} đ</td>
+                        <td><span class="badge bg-{{statusBadge payment_status}}">{{statusLabel payment_status}}</span></td>
+                        <td class="text-end">
+                            {{#if (eq branch_id @root.authUser.branch_id)}}
+                            <a href="/manager/invoices/{{invoice_id}}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+                            {{/if}}
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="7" class="text-center text-muted py-3">Chưa có hoá đơn.</td></tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

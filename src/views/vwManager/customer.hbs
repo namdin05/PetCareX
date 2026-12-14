@@ -1,0 +1,80 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0"><i class="bi bi-people-fill text-primary me-2"></i>Khách hàng</h1>
+</div>
+
+<div class="card card-modern mb-4">
+    <div class="card-body">
+        <form method="GET" action="/manager/customers" class="row g-2 align-items-center">
+            <div class="col-md-3">
+                <select name="field" class="form-select">
+                    <option value="all" {{#if (eq query.field "all")}}selected{{/if}}>Tất cả trường</option>
+                    <option value="username" {{#if (eq query.field "username")}}selected{{/if}}>Tên đăng nhập</option>
+                    <option value="name" {{#if (eq query.field "name")}}selected{{/if}}>Họ tên</option>
+                    <option value="email" {{#if (eq query.field "email")}}selected{{/if}}>Email</option>
+                    <option value="phone" {{#if (eq query.field "phone")}}selected{{/if}}>Số điện thoại</option>
+                    <option value="level" {{#if (eq query.field "level")}}selected{{/if}}>Hạng thành viên (Basic/Friendly/VIP)</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <input type="text" name="keyword" class="form-control" placeholder="Nhập từ khoá tìm kiếm..." value="{{query.keyword}}">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-search me-1"></i>Tìm</button>
+                {{#if query.keyword}}<a href="/manager/customers" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>{{/if}}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card card-modern">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-modern align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Khách hàng</th>
+                        <th>Liên hệ</th>
+                        <th>Hạng</th>
+                        <th class="text-end">Điểm tích luỹ</th>
+                        <th class="text-end">Chi tiêu năm</th>
+                        <th class="text-center">Thú cưng</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each customers}}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <span class="rounded-circle bg-primary bg-opacity-10 text-primary fw-bold d-inline-flex align-items-center justify-content-center me-2" style="width:36px;height:36px">{{getInitial full_name}}</span>
+                                <div>
+                                    <div class="fw-semibold">{{full_name}}</div>
+                                    <small class="text-muted">@{{username}}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="small">{{#if email}}<i class="bi bi-envelope me-1"></i>{{email}}{{/if}}</div>
+                            <div class="small">{{#if phone_number}}<i class="bi bi-telephone me-1"></i>{{phone_number}}{{/if}}</div>
+                        </td>
+                        <td>
+                            {{#if (eq membership_level "VIP")}}<span class="badge bg-warning text-dark"><i class="bi bi-gem me-1"></i>VIP</span>
+                            {{else if (eq membership_level "Friendly")}}<span class="badge bg-info text-dark"><i class="bi bi-star me-1"></i>Friendly</span>
+                            {{else}}<span class="badge bg-secondary">{{membership_level}}</span>{{/if}}
+                        </td>
+                        <td class="text-end">{{formatNumber loyalty_points}}</td>
+                        <td class="text-end">{{formatCurrency total_spending_year}} đ</td>
+                        <td class="text-center"><span class="badge bg-light text-dark border">{{pet_count}}</span></td>
+                        <td class="text-end">
+                            <a href="/manager/customers/{{username}}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye me-1"></i>Chi tiết</a>
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="7" class="text-center text-muted py-4">Không tìm thấy khách hàng nào.</td></tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+        {{> pagination}}
+    </div>
+</div>

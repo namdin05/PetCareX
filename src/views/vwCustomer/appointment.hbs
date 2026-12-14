@@ -1,0 +1,193 @@
+{{#section 'css'}}
+<style>
+    .service-option { border: 2px solid #e9ecef; border-radius: .75rem; padding: .75rem 1rem; cursor: pointer; transition: all .15s; height: 100%; }
+    .service-option:hover { border-color: #9ec5fe; }
+    .service-option.checked { border-color: #0d6efd; background: #f0f6ff; }
+    .step-num { width: 28px; height: 28px; border-radius: 50%; background: #0d6efd; color: #fff; display: inline-flex;
+                align-items: center; justify-content: center; font-size: .85rem; font-weight: 700; margin-right: .5rem; }
+</style>
+{{/section}}
+
+<div class="container py-4" style="max-width: 960px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0"><i class="bi bi-calendar-plus text-primary me-2"></i>Đặt lịch khám</h3>
+        <a href="/customer/appointments" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Lịch hẹn của tôi</a>
+    </div>
+
+    {{#if pets.length}}
+    <form method="post" action="/customer/appointments/new" id="bookingForm"
+          data-services="{{json form.services}}" data-staff="{{form.staff_username}}">
+        <div class="card card-modern mb-4">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3"><span class="step-num">1</span>Thú cưng & chi nhánh</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Thú cưng <span class="text-danger">*</span></label>
+                        <select name="pet_id" class="form-select" required>
+                            <option value="">-- Chọn thú cưng --</option>
+                            {{#each pets}}
+                            <option value="{{pet_id}}" {{#if (eq pet_id @root.form.pet_id)}}selected{{/if}}>{{name}} ({{species}}{{#if breed}} - {{breed}}{{/if}})</option>
+                            {{/each}}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Chi nhánh <span class="text-danger">*</span></label>
+                        <select name="branch_id" id="branchSelect" class="form-select" required>
+                            <option value="">-- Chọn chi nhánh --</option>
+                            {{#each branches}}
+                            <option value="{{branch_id}}" data-open="{{formatTime open_time}}" data-close="{{formatTime close_time}}"
+                                    {{#if (eq branch_id @root.form.branch_id)}}selected{{/if}}>{{branch_name}} - {{address}}</option>
+                            {{/each}}
+                        </select>
+                        <div class="form-text" id="branchHours"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-modern mb-4">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3"><span class="step-num">2</span>Dịch vụ</h5>
+                <div id="serviceList" class="row g-3">
+                    <div class="col-12 text-muted small">Vui lòng chọn chi nhánh để xem các dịch vụ.</div>
+                </div>
+                <div class="text-end mt-3 fw-semibold">Tạm tính: <span id="estTotal" class="text-primary">0</span> đ</div>
+            </div>
+        </div>
+
+        <div class="card card-modern mb-4">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3"><span class="step-num">3</span>Thời gian & bác sĩ</h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Ngày hẹn <span class="text-danger">*</span></label>
+                        <input type="date" name="date" class="form-control" min="{{today}}" value="{{form.date}}" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Giờ hẹn <span class="text-danger">*</span></label>
+                        <input type="time" name="time" id="timeInput" class="form-control" value="{{form.time}}" required>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label">Bác sĩ (tuỳ chọn)</label>
+                        <select name="staff_username" id="doctorSelect" class="form-select">
+                            <option value="">-- Để phòng khám phân công --</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Ghi chú</label>
+                        <textarea name="note" class="form-control" rows="3" placeholder="Triệu chứng, yêu cầu đặc biệt...">{{form.note}}</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-end">
+            <a href="/customer/appointments" class="btn btn-light me-2">Huỷ</a>
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i>Xác nhận đặt lịch</button>
+        </div>
+    </form>
+    {{else}}
+    <div class="card card-modern">
+        <div class="card-body text-center py-5">
+            <i class="fas fa-paw fs-1 text-warning d-block mb-3"></i>
+            <h5 class="fw-bold">Bạn chưa có thú cưng nào</h5>
+            <p class="text-muted">Vui lòng thêm thông tin thú cưng trước khi đặt lịch khám.</p>
+            <a href="/customer/pets/add" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Thêm thú cưng</a>
+        </div>
+    </div>
+    {{/if}}
+</div>
+
+{{#section 'js'}}
+<script>
+(function () {
+    const form = document.getElementById('bookingForm');
+    if (!form) return;
+    const branchSelect = document.getElementById('branchSelect');
+    const serviceList = document.getElementById('serviceList');
+    const doctorSelect = document.getElementById('doctorSelect');
+    const estTotal = document.getElementById('estTotal');
+    const timeInput = document.getElementById('timeInput');
+    const branchHours = document.getElementById('branchHours');
+
+    let preServices = [];
+    try {
+        const raw = JSON.parse(form.dataset.services || 'null');
+        preServices = (Array.isArray(raw) ? raw : raw ? [raw] : []).map(String);
+    } catch (e) { preServices = []; }
+    let preStaff = form.dataset.staff || '';
+
+    const fmt = n => new Intl.NumberFormat('vi-VN').format(Number(n) || 0);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function updateTotal() {
+        let total = 0;
+        serviceList.querySelectorAll('input[name="services"]').forEach(cb => {
+            cb.closest('.service-option').classList.toggle('checked', cb.checked);
+            if (cb.checked) total += Number(cb.dataset.price);
+        });
+        estTotal.textContent = fmt(total);
+    }
+
+    async function loadBranch() {
+        const id = branchSelect.value;
+        const opt = branchSelect.selectedOptions[0];
+        if (id && opt) {
+            timeInput.min = opt.dataset.open;
+            timeInput.max = opt.dataset.close;
+            branchHours.textContent = 'Giờ làm việc: ' + opt.dataset.open + ' - ' + opt.dataset.close;
+        } else {
+            timeInput.removeAttribute('min'); timeInput.removeAttribute('max');
+            branchHours.textContent = '';
+        }
+        doctorSelect.innerHTML = '<option value="">-- Để phòng khám phân công --</option>';
+        if (!id) {
+            serviceList.innerHTML = '<div class="col-12 text-muted small">Vui lòng chọn chi nhánh để xem các dịch vụ.</div>';
+            updateTotal();
+            return;
+        }
+        serviceList.innerHTML = '<div class="col-12 text-muted small"><span class="spinner-border spinner-border-sm me-2"></span>Đang tải...</div>';
+        try {
+            const [services, doctors] = await Promise.all([
+                fetch('/customer/branch/' + id + '/services').then(r => r.json()),
+                fetch('/customer/branch/' + id + '/doctors').then(r => r.json())
+            ]);
+            serviceList.innerHTML = services.length ? services.map(s => `
+                <div class="col-md-6">
+                    <label class="service-option d-flex gap-3 align-items-start">
+                        <input class="form-check-input mt-1" type="checkbox" name="services" value="${s.service_id}"
+                               data-price="${s.base_price}" ${preServices.includes(String(s.service_id)) ? 'checked' : ''}>
+                        <span class="flex-grow-1">
+                            <span class="d-flex justify-content-between"><strong>${esc(s.service_name)}</strong>
+                                <span class="text-primary fw-semibold">${fmt(s.base_price)} đ</span></span>
+                            <small class="text-muted d-block">${esc(s.description)}</small>
+                        </span>
+                    </label>
+                </div>`).join('')
+                : '<div class="col-12 text-muted small">Chi nhánh này hiện chưa có dịch vụ.</div>';
+            doctors.forEach(d => {
+                const o = document.createElement('option');
+                o.value = d.username;
+                o.textContent = 'BS. ' + d.full_name + (d.specialization ? ' - ' + d.specialization : '');
+                if (d.username === preStaff) o.selected = true;
+                doctorSelect.appendChild(o);
+            });
+        } catch (e) {
+            serviceList.innerHTML = '<div class="col-12 text-danger small">Không tải được dữ liệu chi nhánh. Vui lòng thử lại.</div>';
+        }
+        preServices = []; preStaff = '';
+        updateTotal();
+    }
+
+    branchSelect.addEventListener('change', loadBranch);
+    serviceList.addEventListener('change', updateTotal);
+    form.addEventListener('submit', function (e) {
+        if (!serviceList.querySelector('input[name="services"]:checked')) {
+            e.preventDefault();
+            Swal.fire({ icon: 'warning', text: 'Vui lòng chọn ít nhất một dịch vụ.' });
+        }
+    });
+    if (branchSelect.value) loadBranch();
+})();
+</script>
+{{/section}}

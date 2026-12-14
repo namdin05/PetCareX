@@ -1,0 +1,219 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center pt-4 mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0"><i class="bi bi-clipboard2-pulse text-primary me-2"></i>Khám bệnh &amp; kê toa</h1>
+        <p class="text-muted mb-0">
+            Lịch hẹn #{{appt.appointment_id}} - {{formatDate appt.appointment_date}} {{formatTime appt.appointment_time}}
+        </p>
+    </div>
+    <a href="/doctor" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Quay lại</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <form method="post" action="/doctor/appointments/{{appt.appointment_id}}/exam" id="examForm">
+            <div class="card card-modern mb-4">
+                <div class="card-header bg-white border-0 pt-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-heart-pulse me-2 text-danger"></i>Kết quả khám</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="symptoms">Triệu chứng</label>
+                        <textarea class="form-control" id="symptoms" name="symptoms" rows="3"
+                            placeholder="Mô tả triệu chứng lâm sàng...">{{form.symptoms}}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="diagnosis">Chẩn đoán <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="diagnosis" name="diagnosis" rows="3" required
+                            placeholder="Kết luận chẩn đoán...">{{form.diagnosis}}</textarea>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label fw-semibold" for="re_examination_date">Ngày tái khám (nếu có)</label>
+                        <input type="date" class="form-control" id="re_examination_date" name="re_examination_date"
+                            value="{{form.re_examination_date}}" style="max-width: 220px">
+                        <div class="form-text">Để trống nếu không cần tái khám.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-modern mb-4">
+                <div class="card-header bg-white border-0 pt-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-capsule me-2 text-success"></i>Toa thuốc</h5>
+                    <button type="button" class="btn btn-sm btn-outline-success" id="addMed">
+                        <i class="bi bi-plus-lg me-1"></i>Thêm thuốc
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0" id="medTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="min-width: 220px">Thuốc</th>
+                                    <th style="width: 120px">Số lượng</th>
+                                    <th>Liều dùng</th>
+                                    <th style="width: 50px"></th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <p class="text-muted small mb-0 mt-2" id="noMed">Chưa có thuốc nào. Bỏ qua nếu không cần kê toa.</p>
+                    <input type="hidden" name="items" id="itemsInput" value="{{form.items}}">
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+                <a href="/doctor" class="btn btn-light">Huỷ</a>
+                <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-1"></i>Lưu bệnh án</button>
+            </div>
+        </form>
+
+        {{!-- Mẫu danh sách thuốc (còn hàng) cho JS --}}
+        <select id="medOptions" hidden>
+            <option value="">-- Chọn thuốc --</option>
+            {{#each meds}}
+            <option value="{{medicine_id}}" data-stock="{{stock_quantity}}" data-unit="{{unit}}">
+                {{medicine_name}}{{#if form}} ({{form}}){{/if}} - còn {{stock_quantity}} {{unit}}
+            </option>
+            {{/each}}
+        </select>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card card-modern mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3"><i class="fas fa-paw me-2 text-primary"></i>{{pet.name}}</h5>
+                <dl class="row small mb-0">
+                    <dt class="col-5 text-muted">Loài</dt><dd class="col-7">{{pet.species}}</dd>
+                    <dt class="col-5 text-muted">Giống</dt><dd class="col-7">{{pet.breed}}</dd>
+                    <dt class="col-5 text-muted">Giới tính</dt><dd class="col-7">{{pet.sex}}</dd>
+                    <dt class="col-5 text-muted">Ngày sinh</dt><dd class="col-7">{{formatDate pet.day_born}}</dd>
+                    <dt class="col-5 text-muted">Cân nặng</dt><dd class="col-7">{{#if pet.weight}}{{pet.weight}} kg{{/if}}</dd>
+                    <dt class="col-5 text-muted">Sức khoẻ</dt><dd class="col-7">{{pet.health_status}}</dd>
+                    <dt class="col-5 text-muted">Chủ nuôi</dt><dd class="col-7">{{pet.owner_name}}<br>{{pet.owner_phone}}</dd>
+                </dl>
+                {{#if appt.note}}<div class="alert alert-light small mt-3 mb-0"><b>Ghi chú lịch hẹn:</b> {{appt.note}}</div>{{/if}}
+                <a href="/doctor/pets/{{pet.pet_id}}" class="btn btn-sm btn-outline-primary w-100 mt-3">Xem toàn bộ hồ sơ</a>
+            </div>
+        </div>
+
+        <div class="card card-modern mb-4">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="bi bi-list-check me-2"></i>Dịch vụ đã đặt</h6>
+                <ul class="list-group list-group-flush small">
+                    {{#each services}}
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span>{{service_name}}</span><span class="text-muted">{{formatCurrency line_total}} đ</span>
+                    </li>
+                    {{else}}
+                    <li class="list-group-item px-0 text-muted">Không có dịch vụ.</li>
+                    {{/each}}
+                </ul>
+            </div>
+        </div>
+
+        <div class="card card-modern mb-4">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="bi bi-clock-history me-2"></i>Lần khám gần đây</h6>
+                {{#each history}}
+                <div class="border-start border-3 border-primary ps-2 mb-3 small">
+                    <div class="fw-semibold">{{formatDate examination_date}} - {{doctor_name}}</div>
+                    <div><span class="text-muted">Chẩn đoán:</span> {{diagnosis}}</div>
+                    {{#if medicines.length}}
+                    <div class="text-muted">Thuốc: {{#each medicines}}{{medicine_name}} x{{quantity}}{{#unless @last}}, {{/unless}}{{/each}}</div>
+                    {{/if}}
+                </div>
+                {{else}}
+                <p class="text-muted small mb-0">Chưa có lần khám nào.</p>
+                {{/each}}
+            </div>
+        </div>
+
+        <div class="card card-modern">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="bi bi-shield-plus me-2"></i>Tiêm phòng gần đây</h6>
+                {{#each vaccinations}}
+                <div class="d-flex justify-content-between small mb-2">
+                    <span>{{vaccine_name}}</span><span class="text-muted">{{formatDate vaccination_date}}</span>
+                </div>
+                {{else}}
+                <p class="text-muted small mb-0">Chưa có mũi tiêm nào.</p>
+                {{/each}}
+            </div>
+        </div>
+    </div>
+</div>
+
+{{#section 'js'}}
+<script>
+(function () {
+    const tbody = document.querySelector('#medTable tbody');
+    const template = document.getElementById('medOptions');
+    const itemsInput = document.getElementById('itemsInput');
+    const noMed = document.getElementById('noMed');
+
+    const reDate = document.getElementById('re_examination_date');
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    reDate.min = d.toISOString().slice(0, 10);
+
+    function refresh() {
+        noMed.hidden = tbody.children.length > 0;
+    }
+
+    function addRow(item) {
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+            '<td><select class="form-select form-select-sm med-select" required></select></td>' +
+            '<td><div class="input-group input-group-sm"><input type="number" class="form-control med-qty" min="1" value="1" required>' +
+            '<span class="input-group-text med-unit"></span></div></td>' +
+            '<td><input type="text" class="form-control form-control-sm med-dosage" placeholder="VD: 2 lần/ngày sau ăn" maxlength="255"></td>' +
+            '<td><button type="button" class="btn btn-sm btn-outline-danger med-remove"><i class="bi bi-x-lg"></i></button></td>';
+        const select = tr.querySelector('.med-select');
+        select.innerHTML = template.innerHTML;
+        const qty = tr.querySelector('.med-qty');
+        const unit = tr.querySelector('.med-unit');
+        select.addEventListener('change', () => {
+            const opt = select.selectedOptions[0];
+            qty.max = opt && opt.dataset.stock ? opt.dataset.stock : '';
+            unit.textContent = opt && opt.dataset.unit ? opt.dataset.unit : '';
+        });
+        tr.querySelector('.med-remove').addEventListener('click', () => { tr.remove(); refresh(); });
+        if (item) {
+            select.value = String(item.medicine_id);
+            qty.value = item.quantity || 1;
+            tr.querySelector('.med-dosage').value = item.dosage || '';
+        }
+        select.dispatchEvent(new Event('change'));
+        tbody.appendChild(tr);
+        refresh();
+    }
+
+    document.getElementById('addMed').addEventListener('click', () => addRow());
+
+    // Điền lại toa thuốc khi có lỗi
+    try {
+        const old = JSON.parse(itemsInput.value || '[]');
+        if (Array.isArray(old)) old.forEach(addRow);
+    } catch (e) { /* bỏ qua */ }
+    refresh();
+
+    document.getElementById('examForm').addEventListener('submit', function (e) {
+        const items = [];
+        const seen = new Set();
+        for (const tr of tbody.querySelectorAll('tr')) {
+            const id = tr.querySelector('.med-select').value;
+            const qty = parseInt(tr.querySelector('.med-qty').value, 10);
+            if (!id) continue;
+            if (seen.has(id)) {
+                e.preventDefault();
+                alert('Mỗi loại thuốc chỉ được chọn một lần.');
+                return;
+            }
+            seen.add(id);
+            items.push({ medicine_id: Number(id), quantity: qty, dosage: tr.querySelector('.med-dosage').value.trim() });
+        }
+        itemsInput.value = JSON.stringify(items);
+    });
+})();
+</script>
+{{/section}}

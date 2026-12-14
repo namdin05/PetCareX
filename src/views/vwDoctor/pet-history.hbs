@@ -1,0 +1,155 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center pt-4 mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0"><i class="fas fa-paw text-primary me-2"></i>Hồ sơ: {{pet.name}}</h1>
+        <p class="text-muted mb-0">Mã thú cưng #{{pet.pet_id}}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/doctor/vaccination?pet_id={{pet.pet_id}}" class="btn btn-outline-success"><i class="bi bi-shield-plus me-1"></i>Tiêm phòng</a>
+        <a href="/doctor/pets" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Tìm thú cưng khác</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card card-modern mb-4">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">Thông tin thú cưng</h6>
+                <dl class="row small mb-0">
+                    <dt class="col-5 text-muted">Loài</dt><dd class="col-7">{{pet.species}}</dd>
+                    <dt class="col-5 text-muted">Giống</dt><dd class="col-7">{{pet.breed}}</dd>
+                    <dt class="col-5 text-muted">Giới tính</dt><dd class="col-7">{{pet.sex}}</dd>
+                    <dt class="col-5 text-muted">Ngày sinh</dt><dd class="col-7">{{formatDate pet.day_born}}</dd>
+                    <dt class="col-5 text-muted">Cân nặng</dt><dd class="col-7">{{#if pet.weight}}{{pet.weight}} kg{{/if}}</dd>
+                    <dt class="col-5 text-muted">Sức khoẻ</dt><dd class="col-7">{{pet.health_status}}</dd>
+                    {{#if pet.notes}}<dt class="col-5 text-muted">Ghi chú</dt><dd class="col-7">{{pet.notes}}</dd>{{/if}}
+                </dl>
+                <hr>
+                <h6 class="fw-bold mb-2">Chủ nuôi</h6>
+                <div class="small">
+                    <div>{{pet.owner_name}} <span class="text-muted">({{pet.owner_username}})</span></div>
+                    <div class="text-muted"><i class="bi bi-telephone me-1"></i>{{pet.owner_phone}}</div>
+                    <div class="text-muted"><i class="bi bi-envelope me-1"></i>{{pet.owner_email}}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-modern mb-4">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="bi bi-pencil-square me-2"></i>Cập nhật tình trạng</h6>
+                <form method="post" action="/doctor/pets/{{pet.pet_id}}/health">
+                    <div class="mb-2">
+                        <label class="form-label small" for="weight">Cân nặng (kg)</label>
+                        <input type="number" step="0.01" min="0" max="9999" class="form-control" id="weight" name="weight" value="{{pet.weight}}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small" for="health_status">Tình trạng sức khoẻ</label>
+                        <input type="text" maxlength="255" class="form-control" id="health_status" name="health_status" value="{{pet.health_status}}">
+                    </div>
+                    <button class="btn btn-primary w-100"><i class="bi bi-save me-1"></i>Lưu</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card card-modern">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="bi bi-box2-heart me-2"></i>Gói tiêm</h6>
+                {{#each packages}}
+                <div class="d-flex justify-content-between align-items-start small mb-2">
+                    <div>
+                        <a href="/doctor/vaccination/package/{{package_id}}?pet_id={{@root.pet.pet_id}}" class="fw-semibold text-decoration-none">{{package_name}}</a>
+                        <div class="text-muted">{{formatDate start_date}} - {{formatDate end_date}}</div>
+                    </div>
+                    <span class="badge bg-{{statusBadge status}}">{{#if (eq status "Active")}}Đang hiệu lực{{else}}{{statusLabel status}}{{/if}}</span>
+                </div>
+                {{else}}
+                <p class="text-muted small mb-0">Chưa đăng ký gói tiêm.</p>
+                {{/each}}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card card-modern mb-4">
+            <div class="card-header bg-white border-0 pt-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-clipboard2-pulse me-2 text-primary"></i>Lịch sử khám ({{examinations.length}})</h5>
+            </div>
+            <div class="card-body">
+                {{#each examinations}}
+                <div class="border rounded-3 p-3 mb-3">
+                    <div class="d-flex flex-wrap justify-content-between mb-2">
+                        <span class="fw-bold"><i class="bi bi-calendar3 me-1"></i>{{formatDate examination_date}}</span>
+                        <span class="text-muted small"><i class="bi bi-person-badge me-1"></i>{{doctor_name}}</span>
+                    </div>
+                    {{#if symptoms}}<div class="small"><span class="text-muted">Triệu chứng:</span> {{symptoms}}</div>{{/if}}
+                    <div class="small"><span class="text-muted">Chẩn đoán:</span> <b>{{diagnosis}}</b></div>
+                    {{#if re_examination_date}}<div class="small text-danger"><i class="bi bi-arrow-repeat me-1"></i>Tái khám: {{formatDate re_examination_date}}</div>{{/if}}
+                    {{#if medicines.length}}
+                    <table class="table table-sm small mt-2 mb-0">
+                        <thead class="table-light"><tr><th>Thuốc</th><th>Số lượng</th><th>Liều dùng</th></tr></thead>
+                        <tbody>
+                            {{#each medicines}}
+                            <tr><td>{{medicine_name}}</td><td>{{quantity}} {{unit}}</td><td>{{dosage}}</td></tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                    {{/if}}
+                </div>
+                {{else}}
+                <p class="text-muted mb-0">Chưa có lần khám nào.</p>
+                {{/each}}
+            </div>
+        </div>
+
+        <div class="card card-modern mb-4">
+            <div class="card-header bg-white border-0 pt-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-shield-check me-2 text-success"></i>Lịch sử tiêm phòng ({{vaccinations.length}})</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead><tr><th class="ps-4">Ngày tiêm</th><th>Vaccine</th><th>Loại</th><th>Liều</th><th>Bác sĩ</th></tr></thead>
+                        <tbody>
+                            {{#each vaccinations}}
+                            <tr>
+                                <td class="ps-4">{{formatDate vaccination_date}}</td>
+                                <td class="fw-semibold">{{vaccine_name}}</td>
+                                <td>{{vaccine_type}}</td>
+                                <td>{{dosage}}</td>
+                                <td>{{doctor_name}}</td>
+                            </tr>
+                            {{else}}
+                            <tr><td colspan="5" class="text-center text-muted py-3">Chưa có mũi tiêm nào.</td></tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-modern">
+            <div class="card-header bg-white border-0 pt-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-receipt me-2 text-warning"></i>Hoá đơn dịch vụ</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead><tr><th class="ps-4">Mã</th><th>Ngày khám</th><th class="text-end">Tổng tiền</th><th class="text-end">Giảm</th><th>Trạng thái</th></tr></thead>
+                        <tbody>
+                            {{#each invoices}}
+                            <tr>
+                                <td class="ps-4">#{{invoice_id}}</td>
+                                <td>{{formatDate appointment_date}}</td>
+                                <td class="text-end">{{formatCurrency total_price}} đ</td>
+                                <td class="text-end">{{formatCurrency discount}} đ</td>
+                                <td><span class="badge bg-{{statusBadge payment_status}}">{{statusLabel payment_status}}</span></td>
+                            </tr>
+                            {{else}}
+                            <tr><td colspan="5" class="text-center text-muted py-3">Chưa có hoá đơn.</td></tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

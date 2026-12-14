@@ -1,0 +1,141 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0"><i class="bi bi-box-seam text-primary me-2"></i>Sản phẩm</h1>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg me-1"></i>Thêm sản phẩm</button>
+</div>
+
+<div class="card card-modern mb-4">
+    <div class="card-body">
+        <form method="GET" action="/saler/products" class="row g-2">
+            <div class="col-md-9">
+                <input type="text" name="keyword" class="form-control" placeholder="Tìm theo tên sản phẩm..." value="{{keyword}}">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-search me-1"></i>Tìm</button>
+                {{#if keyword}}<a href="/saler/products" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>{{/if}}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card card-modern">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-modern align-middle mb-0">
+                <thead>
+                    <tr><th>#</th><th>Sản phẩm</th><th>Loại</th><th class="text-end">Giá bán</th><th class="text-center">Tồn kho</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {{#each items}}
+                    <tr class="{{#if (eq stock_quantity 0)}}table-danger{{else if (lt stock_quantity 11)}}table-warning{{/if}}">
+                        <td>{{product_id}}</td>
+                        <td>
+                            <div class="fw-semibold">{{product_name}}</div>
+                            {{#if description}}<small class="text-muted">{{description}}</small>{{/if}}
+                        </td>
+                        <td>{{#if product_type}}<span class="badge bg-secondary-subtle text-secondary">{{product_type}}</span>{{/if}}</td>
+                        <td class="text-end fw-semibold">{{formatCurrency selling_price}} đ</td>
+                        <td class="text-center">
+                            {{#if (eq stock_quantity 0)}}<span class="badge bg-danger">Hết hàng</span>
+                            {{else if (lt stock_quantity 11)}}<span class="badge bg-warning text-dark">{{stock_quantity}} - sắp hết</span>
+                            {{else}}<span class="badge bg-success">{{stock_quantity}}</span>{{/if}}
+                        </td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editModal{{product_id}}"><i class="bi bi-pencil me-1"></i>Sửa</button>
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="6" class="text-center text-muted py-4">Không có sản phẩm nào.</td></tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="POST" action="/saler/products/add" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>Thêm sản phẩm</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Tên sản phẩm <span class="text-danger">*</span></label>
+                    <input type="text" name="product_name" class="form-control" required maxlength="100">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Loại</label>
+                    <input type="text" name="product_type" class="form-control" maxlength="50" list="productTypes">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mô tả</label>
+                    <textarea name="description" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label class="form-label">Giá bán (VNĐ) <span class="text-danger">*</span></label>
+                        <input type="number" name="selling_price" class="form-control" required min="0" step="any">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Tồn kho <span class="text-danger">*</span></label>
+                        <input type="number" name="stock_quantity" class="form-control" required min="0" step="1" value="0">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Huỷ</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Thêm</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{#each items}}
+<div class="modal fade" id="editModal{{product_id}}" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="POST" action="/saler/products/{{product_id}}/edit" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Sửa sản phẩm #{{product_id}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Tên sản phẩm <span class="text-danger">*</span></label>
+                    <input type="text" name="product_name" class="form-control" value="{{product_name}}" required maxlength="100">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Loại</label>
+                    <input type="text" name="product_type" class="form-control" value="{{product_type}}" maxlength="50" list="productTypes">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mô tả</label>
+                    <textarea name="description" class="form-control" rows="2">{{description}}</textarea>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label class="form-label">Giá bán (VNĐ) <span class="text-danger">*</span></label>
+                        <input type="number" name="selling_price" class="form-control" value="{{selling_price}}" required min="0" step="any">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Tồn kho <span class="text-danger">*</span></label>
+                        <input type="number" name="stock_quantity" class="form-control" value="{{stock_quantity}}" required min="0" step="1">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Huỷ</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+{{/each}}
+
+<datalist id="productTypes">
+    <option value="Thức ăn"></option>
+    <option value="Phụ kiện"></option>
+    <option value="Vệ sinh"></option>
+    <option value="Đồ chơi"></option>
+    {{#each items}}{{#if product_type}}<option value="{{product_type}}"></option>{{/if}}{{/each}}
+</datalist>

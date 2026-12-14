@@ -1,0 +1,146 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0"><i class="bi bi-capsule text-primary me-2"></i>Thuốc</h1>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg me-1"></i>Thêm thuốc</button>
+</div>
+
+<div class="card card-modern mb-4">
+    <div class="card-body">
+        <form method="GET" action="/saler/medicines" class="row g-2">
+            <div class="col-md-9">
+                <input type="text" name="keyword" class="form-control" placeholder="Tìm theo tên thuốc..." value="{{keyword}}">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-search me-1"></i>Tìm</button>
+                {{#if keyword}}<a href="/saler/medicines" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>{{/if}}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card card-modern">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-modern align-middle mb-0">
+                <thead>
+                    <tr><th>#</th><th>Tên thuốc</th><th>Dạng bào chế</th><th>Đơn vị</th><th class="text-end">Giá bán</th><th class="text-center">Tồn kho</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {{#each items}}
+                    <tr class="{{#if (eq stock_quantity 0)}}table-danger{{else if (lt stock_quantity 11)}}table-warning{{/if}}">
+                        <td>{{medicine_id}}</td>
+                        <td>
+                            <div class="fw-semibold">{{medicine_name}}</div>
+                            {{#if description}}<small class="text-muted">{{description}}</small>{{/if}}
+                        </td>
+                        <td>{{form}}</td>
+                        <td>{{unit}}</td>
+                        <td class="text-end fw-semibold">{{formatCurrency selling_price}} đ{{#if unit}}<small class="text-muted"> / {{unit}}</small>{{/if}}</td>
+                        <td class="text-center">
+                            {{#if (eq stock_quantity 0)}}<span class="badge bg-danger">Hết hàng</span>
+                            {{else if (lt stock_quantity 11)}}<span class="badge bg-warning text-dark">{{stock_quantity}} - sắp hết</span>
+                            {{else}}<span class="badge bg-success">{{stock_quantity}}</span>{{/if}}
+                        </td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editModal{{medicine_id}}"><i class="bi bi-pencil me-1"></i>Sửa</button>
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="7" class="text-center text-muted py-4">Không có thuốc nào.</td></tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="POST" action="/saler/medicines/add" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>Thêm thuốc</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Tên thuốc <span class="text-danger">*</span></label>
+                    <input type="text" name="medicine_name" class="form-control" required maxlength="100">
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label class="form-label">Dạng bào chế</label>
+                        <input type="text" name="form" class="form-control" maxlength="50" placeholder="Viên nén, dung dịch...">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Đơn vị</label>
+                        <input type="text" name="unit" class="form-control" maxlength="20" value="viên">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mô tả / công dụng</label>
+                    <textarea name="description" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label class="form-label">Giá bán (VNĐ) <span class="text-danger">*</span></label>
+                        <input type="number" name="selling_price" class="form-control" required min="0" step="any">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Tồn kho <span class="text-danger">*</span></label>
+                        <input type="number" name="stock_quantity" class="form-control" required min="0" step="1" value="0">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Huỷ</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Thêm</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{#each items}}
+<div class="modal fade" id="editModal{{medicine_id}}" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="POST" action="/saler/medicines/{{medicine_id}}/edit" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Sửa thuốc #{{medicine_id}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Tên thuốc <span class="text-danger">*</span></label>
+                    <input type="text" name="medicine_name" class="form-control" value="{{medicine_name}}" required maxlength="100">
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label class="form-label">Dạng bào chế</label>
+                        <input type="text" name="form" class="form-control" value="{{form}}" maxlength="50">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Đơn vị</label>
+                        <input type="text" name="unit" class="form-control" value="{{unit}}" maxlength="20">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mô tả / công dụng</label>
+                    <textarea name="description" class="form-control" rows="2">{{description}}</textarea>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label class="form-label">Giá bán (VNĐ) <span class="text-danger">*</span></label>
+                        <input type="number" name="selling_price" class="form-control" value="{{selling_price}}" required min="0" step="any">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Tồn kho <span class="text-danger">*</span></label>
+                        <input type="number" name="stock_quantity" class="form-control" value="{{stock_quantity}}" required min="0" step="1">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Huỷ</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+{{/each}}

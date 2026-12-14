@@ -1,0 +1,59 @@
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h3 class="fw-bold mb-1"><i class="fas fa-user-md text-primary me-2"></i>Lịch bác sĩ</h3>
+            <p class="text-muted mb-0 small">Các khung giờ đã có lịch hẹn của bác sĩ. Hãy chọn giờ trống khi đặt lịch.</p>
+        </div>
+        <a href="/customer/appointments/new" class="btn btn-primary"><i class="bi bi-calendar-plus me-1"></i>Đặt lịch</a>
+    </div>
+
+    <form method="get" action="/customer/doctor-schedule" class="card card-modern mb-4">
+        <div class="card-body row g-2 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label small text-muted mb-1">Bác sĩ</label>
+                <select name="doctor" class="form-select" onchange="this.form.submit()">
+                    <option value="">-- Tất cả bác sĩ --</option>
+                    {{#each doctorList}}
+                    <option value="{{username}}" {{#if (eq username @root.selectedDoctor)}}selected{{/if}}>
+                        BS. {{full_name}} - {{branch_name}}{{#if specialization}} ({{specialization}}){{/if}}
+                    </option>
+                    {{/each}}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-funnel me-1"></i>Xem lịch</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="card card-modern">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Bác sĩ</th>
+                            <th>Chi nhánh</th>
+                            <th>Ngày</th>
+                            <th>Giờ</th>
+                            <th class="pe-4">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each schedules}}
+                        <tr>
+                            <td class="ps-4 fw-semibold">BS. {{full_name}}</td>
+                            <td>{{branch_name}}</td>
+                            <td>{{formatDate appointment_date}}</td>
+                            <td class="text-primary fw-semibold">{{formatTime appointment_time}}</td>
+                            <td class="pe-4"><span class="badge bg-danger-subtle text-danger">Đã có hẹn</span></td>
+                        </tr>
+                        {{else}}
+                        <tr><td colspan="5" class="text-center text-muted py-5"><i class="bi bi-calendar2-check fs-1 d-block mb-2"></i>Không có lịch hẹn nào sắp tới - bác sĩ đang trống lịch.</td></tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
