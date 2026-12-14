@@ -1,73 +1,50 @@
-<div class="py-4">
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="fw-bold mb-1">Quản lý vaccines</h2>
-            
-        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProductModal">
-            <i class="bi bi-plus-circle me-2"></i>Thêm vaccine
-        </button>
-    </div>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0"><i class="bi bi-shield-plus text-primary me-2"></i>Vaccine</h1>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg me-1"></i>Thêm vaccine</button>
+</div>
 
-    <!-- Products Table -->
-    <div class="card card-modern">
-        <div class="card-header bg-white py-3">
-            <div class="row g-3 align-items-center">
-                <div class="col-md-6">
-                    <div class="input-group">
-                        <span class="input-group-text bg-light border-end-0">
-                            <i class="bi bi-search text-muted"></i>
-                        </span>
-                        <input type="text" class="form-control bg-light border-start-0"
-                            placeholder="Tìm kiếm sản phẩm...">
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <select class="form-select bg-light">
-                        <option selected>Tất cả loại</option>
-                        <option>Food</option>
-                        <option>Accessory</option>
-                        <option>Medicine</option>
-                        <option>Toy</option>
-                    </select>
-                </div>
-                
+<div class="card card-modern mb-4">
+    <div class="card-body">
+        <form method="GET" action="/saler/vaccines" class="row g-2">
+            <div class="col-md-9">
+                <input type="text" name="keyword" class="form-control" placeholder="Tìm theo tên vaccine..." value="{{keyword}}">
             </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-search me-1"></i>Tìm</button>
+                {{#if keyword}}<a href="/saler/vaccines" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>{{/if}}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card card-modern">
+    <div class="card-body">
+        <div class="small text-muted mb-3">
+            <span class="badge bg-danger me-1">&nbsp;</span>Đã hết hạn
+            <span class="badge bg-warning ms-3 me-1">&nbsp;</span>Hết hạn trong 90 ngày
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th class="ps-4">Vaccine</th>
-                        <th>Loại</th>
-                        <th>Nhà sản xuất</th>
-                        <th>Ngày sản xuất</th>
-                        <th>Ngày hết hạn</th>
-                        <th>Giá bán (VNĐ)</th>
-                        <th class="text-end pe-4">Thao tác</th>
-                    </tr>
+            <table class="table table-hover table-modern align-middle mb-0">
+                <thead>
+                    <tr><th>#</th><th>Vaccine</th><th>Loại</th><th>Liều</th><th>Nhà sản xuất</th><th>Ngày SX</th><th>Hạn dùng</th><th class="text-end">Giá</th><th></th></tr>
                 </thead>
                 <tbody>
-                    {{#each vaccines}}
-                    <tr>
-                        <td class="ps-4">
-                            <div class="d-flex align-items-center">
-                                <div>
-                                    <div class="fw-bold text-dark">{{this.vaccine_name}}</div>
-                                    <small class="text-muted font-monospace">ID: #{{this.vaccine_id}}</small>
-                                </div>
-                            </div>
-                        </td>
-                        <td><span class="badge bg-secondary-subtle text-secondary">{{this.vaccine_type}}</span></td>
-                        <td class="fw-bold">{{this.manufacturer}}</td>
-                        <td><span class="fw-semibold">{{formatDate this.production_date}}</span></td>
-                        <td><span class="fw-semibold">{{formatDate this.expiry_date}}</span></td>
-                        <td class="fw-bold text-success">{{formatCurrency this.price}}</td>
-
-                        <td class="text-end pe-4"> 
-                            <button class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil"></i></button>
-                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    {{#each items}}
+                    <tr class="js-expiry-row" data-expiry="{{formatDateForInput expiry_date}}">
+                        <td>{{vaccine_id}}</td>
+                        <td class="fw-semibold">{{vaccine_name}}</td>
+                        <td>{{vaccine_type}}</td>
+                        <td>{{dosage}}</td>
+                        <td>{{manufacturer}}</td>
+                        <td>{{formatDate production_date}}</td>
+                        <td>{{formatDate expiry_date}} <span class="js-expiry-badge"></span></td>
+                        <td class="text-end fw-semibold">{{formatCurrency price}} đ</td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editModal{{vaccine_id}}"><i class="bi bi-pencil me-1"></i>Sửa</button>
                         </td>
                     </tr>
+                    {{else}}
+                    <tr><td colspan="9" class="text-center text-muted py-4">Không có vaccine nào.</td></tr>
                     {{/each}}
                 </tbody>
             </table>
@@ -75,75 +52,137 @@
     </div>
 </div>
 
-<!-- Add Product Modal -->
-<div class="modal fade" id="addProductModal" tabindex="-1" aria-labelledby="addProductModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="POST" action="/saler/vaccines/add" class="modal-content js-vaccine-form">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold" id="addProductModalLabel">
-                    <i class="bi bi-plus-circle me-2"></i>Thêm vaccine mới
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>Thêm vaccine</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <form action="/saler/add-vaccine" method="POST">
-                <div class="modal-body">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label for="vaccine_name" class="form-label fw-bold">Tên vaccine<span
-                                    class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="vaccine_name" name="vaccine_name" required>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="vaccine_type" class="form-label fw-bold">Loại vaccine<span
-                                    class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="vaccine_type" name="vaccine_type" required>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="dosage" class="form-label fw-bold">Liều lượng<span
-                                    class="text-danger">*</span></label>
-                            <select class="form-select" id="dosage" name="dosage" required>
-                                <option value="">Chọn loại...</option>
-                                <option value="1ml">mililit</option>
-                                <option value="1l">lit</option>
-                                
-                            </select>   
-                        </div>
-                        <div class="col-md-6">
-                            <label for="manufacturer" class="form-label fw-bold">Nhà sản xuất <span
-                                    class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="manufacturer" name="manufacturer" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label for="production_date" class="form-label fw-bold">Ngày sản xuất <span
-                                    class="text-danger">*</span></label>
-                            <input type="date" class="form-control" id="production_date" name="production_date" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label for="expiry_date" class="form-label fw-bold">Ngày hết hạn <span
-                                    class="text-danger">*</span></label>
-                            <input type="date" class="form-control" id="expiry_date" name="expiry_date" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="selling_price" class="form-label fw-bold">Giá bán <span
-                                    class="text-danger">*</span></label>
-                            <div class="input-group">
-                                <input type="number" class="form-control" id="price" name="price"
-                                    min="0" required>
-                                <span class="input-group-text">đ</span>
-                            </div>
-                        </div>
-                        
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Tên vaccine <span class="text-danger">*</span></label>
+                    <input type="text" name="vaccine_name" class="form-control" required maxlength="100">
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label class="form-label">Loại</label>
+                        <input type="text" name="vaccine_type" class="form-control" maxlength="50" placeholder="Dại, đa giá...">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Liều lượng</label>
+                        <input type="text" name="dosage" class="form-control" maxlength="50" placeholder="1ml">
                     </div>
                 </div>
-                <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-outline-primary">
-                        <i class="bi bi-check-circle me-1"></i>Thêm vaccine
-                    </button>
+                <div class="mb-3">
+                    <label class="form-label">Nhà sản xuất</label>
+                    <input type="text" name="manufacturer" class="form-control" maxlength="100">
                 </div>
-            </form>
-        </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label class="form-label">Ngày sản xuất</label>
+                        <input type="date" name="production_date" class="form-control">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Hạn dùng</label>
+                        <input type="date" name="expiry_date" class="form-control">
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <label class="form-label">Giá (VNĐ) <span class="text-danger">*</span></label>
+                    <input type="number" name="price" class="form-control" required min="0" step="any">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Huỷ</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Thêm</button>
+            </div>
+        </form>
     </div>
 </div>
+
+{{#each items}}
+<div class="modal fade" id="editModal{{vaccine_id}}" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="POST" action="/saler/vaccines/{{vaccine_id}}/edit" class="modal-content js-vaccine-form">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Sửa vaccine #{{vaccine_id}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Tên vaccine <span class="text-danger">*</span></label>
+                    <input type="text" name="vaccine_name" class="form-control" value="{{vaccine_name}}" required maxlength="100">
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label class="form-label">Loại</label>
+                        <input type="text" name="vaccine_type" class="form-control" value="{{vaccine_type}}" maxlength="50">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Liều lượng</label>
+                        <input type="text" name="dosage" class="form-control" value="{{dosage}}" maxlength="50">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Nhà sản xuất</label>
+                    <input type="text" name="manufacturer" class="form-control" value="{{manufacturer}}" maxlength="100">
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label class="form-label">Ngày sản xuất</label>
+                        <input type="date" name="production_date" class="form-control" value="{{formatDateForInput production_date}}">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Hạn dùng</label>
+                        <input type="date" name="expiry_date" class="form-control" value="{{formatDateForInput expiry_date}}">
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <label class="form-label">Giá (VNĐ) <span class="text-danger">*</span></label>
+                    <input type="number" name="price" class="form-control" value="{{price}}" required min="0" step="any">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Huỷ</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+{{/each}}
+
+{{#section 'js'}}
+<script>
+    (function () {
+        // Tô màu vaccine đã hết hạn / sắp hết hạn (90 ngày)
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        document.querySelectorAll('.js-expiry-row').forEach(row => {
+            if (!row.dataset.expiry) return;
+            const days = Math.round((new Date(row.dataset.expiry + 'T00:00:00') - today) / 86400000);
+            const badge = row.querySelector('.js-expiry-badge');
+            if (days < 0) {
+                row.classList.add('table-danger');
+                badge.className = 'badge bg-danger ms-1';
+                badge.textContent = 'Đã hết hạn';
+            } else if (days <= 90) {
+                row.classList.add('table-warning');
+                badge.className = 'badge bg-warning text-dark ms-1';
+                badge.textContent = 'Còn ' + days + ' ngày';
+            }
+        });
+
+        // Hạn dùng phải sau ngày sản xuất
+        document.querySelectorAll('.js-vaccine-form').forEach(form => {
+            form.addEventListener('submit', e => {
+                const p = form.querySelector('[name=production_date]').value;
+                const x = form.querySelector('[name=expiry_date]');
+                if (p && x.value && x.value <= p) {
+                    e.preventDefault();
+                    Swal.fire({ icon: 'error', text: 'Hạn dùng phải sau ngày sản xuất.' });
+                }
+            });
+        });
+    })();
+</script>
+{{/section}}

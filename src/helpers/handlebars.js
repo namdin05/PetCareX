@@ -31,6 +31,7 @@ const helpers = {
         }
     },
 
+    encode: (value) => encodeURIComponent(value ?? ''),
     json: (context) => JSON.stringify(context ?? null),
     substring: (str, start, length) => (str ? String(str).substring(start, start + length) : ''),
     getInitial: (name) => (name && String(name).trim() ? String(name).trim().charAt(0).toUpperCase() : 'U'),

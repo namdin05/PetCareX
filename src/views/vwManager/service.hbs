@@ -1,0 +1,131 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0"><i class="bi bi-heart-pulse text-primary me-2"></i>Dịch vụ</h1>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addServiceModal"><i class="bi bi-plus-lg me-1"></i>Thêm dịch vụ</button>
+</div>
+
+<div class="card card-modern mb-4">
+    <div class="card-body">
+        <form method="GET" action="/manager/services" class="row g-2">
+            <div class="col-md-9">
+                <input type="text" name="keyword" class="form-control" placeholder="Tìm theo tên dịch vụ..." value="{{keyword}}">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-search me-1"></i>Tìm</button>
+                {{#if keyword}}<a href="/manager/services" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>{{/if}}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card card-modern">
+    <div class="card-body">
+        <p class="small text-muted mb-3"><i class="bi bi-info-circle me-1"></i>Danh mục dịch vụ dùng chung cho toàn hệ thống. Bật/tắt "Cung cấp tại chi nhánh" để quyết định khách có thể đặt dịch vụ đó tại chi nhánh của bạn hay không.</p>
+        <div class="table-responsive">
+            <table class="table table-hover table-modern align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Dịch vụ</th>
+                        <th class="text-end">Giá cơ bản</th>
+                        <th class="text-center">Lượt sử dụng</th>
+                        <th class="text-center">Cung cấp tại chi nhánh</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each services}}
+                    <tr class="{{#unless offered}}text-muted{{/unless}}">
+                        <td>{{service_id}}</td>
+                        <td>
+                            <div class="fw-semibold">{{service_name}}</div>
+                            {{#if description}}<small class="text-muted">{{description}}</small>{{/if}}
+                        </td>
+                        <td class="text-end">{{formatCurrency base_price}} đ</td>
+                        <td class="text-center">{{formatNumber usage_count}}</td>
+                        <td class="text-center">
+                            <form method="POST" action="/manager/services/{{service_id}}/toggle" class="d-inline"
+                                  data-confirm="{{#if offered}}Ngừng cung cấp dịch vụ &quot;{{service_name}}&quot; tại chi nhánh?{{else}}Cung cấp dịch vụ &quot;{{service_name}}&quot; tại chi nhánh?{{/if}}">
+                                <input type="hidden" name="offered" value="{{#if offered}}0{{else}}1{{/if}}">
+                                {{#if offered}}
+                                <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-toggle-on me-1"></i>Đang cung cấp</button>
+                                {{else}}
+                                <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-toggle-off me-1"></i>Không cung cấp</button>
+                                {{/if}}
+                            </form>
+                        </td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editService{{service_id}}"><i class="bi bi-pencil me-1"></i>Sửa</button>
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="6" class="text-center text-muted py-4">Không có dịch vụ nào.</td></tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{{!-- Modal thêm --}}
+<div class="modal fade" id="addServiceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="POST" action="/manager/services/add" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>Thêm dịch vụ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Tên dịch vụ <span class="text-danger">*</span></label>
+                    <input type="text" name="service_name" class="form-control" required maxlength="100">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mô tả</label>
+                    <textarea name="description" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="mb-1">
+                    <label class="form-label">Giá cơ bản (VNĐ) <span class="text-danger">*</span></label>
+                    <input type="number" name="base_price" class="form-control" required min="0" step="any">
+                </div>
+                <div class="form-text">Dịch vụ mới sẽ tự động được cung cấp tại chi nhánh của bạn.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Huỷ</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Thêm</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{!-- Modal sửa --}}
+{{#each services}}
+<div class="modal fade" id="editService{{service_id}}" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="POST" action="/manager/services/{{service_id}}/edit" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Sửa dịch vụ #{{service_id}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Tên dịch vụ <span class="text-danger">*</span></label>
+                    <input type="text" name="service_name" class="form-control" value="{{service_name}}" required maxlength="100">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mô tả</label>
+                    <textarea name="description" class="form-control" rows="3">{{description}}</textarea>
+                </div>
+                <div class="mb-1">
+                    <label class="form-label">Giá cơ bản (VNĐ) <span class="text-danger">*</span></label>
+                    <input type="number" name="base_price" class="form-control" value="{{base_price}}" required min="0" step="any">
+                </div>
+                <div class="form-text">Giá mới áp dụng cho các lịch hẹn đặt sau; lịch đã đặt giữ nguyên giá cũ.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Huỷ</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+{{/each}}

@@ -1,0 +1,57 @@
+<div class="container py-4" style="max-width: 760px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0">
+            {{#if isAdd}}<i class="bi bi-plus-circle text-primary me-2"></i>Thêm thú cưng{{else}}<i class="bi bi-pencil-square text-primary me-2"></i>Sửa thông tin: {{pet.name}}{{/if}}
+        </h3>
+        <a href="/customer/pets" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Quay lại</a>
+    </div>
+
+    <div class="card card-modern">
+        <div class="card-body p-4">
+            <form method="post" action="{{#if isAdd}}/customer/pets/add{{else}}/customer/pets/{{pet.pet_id}}/edit{{/if}}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Tên thú cưng <span class="text-danger">*</span></label>
+                        <input type="text" name="name" class="form-control" value="{{pet.name}}" maxlength="100" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Loài <span class="text-danger">*</span></label>
+                        <input type="text" name="species" class="form-control" value="{{pet.species}}" list="speciesList" maxlength="50" required>
+                        <datalist id="speciesList">
+                            <option value="Chó"><option value="Mèo"><option value="Chim"><option value="Thỏ"><option value="Hamster">
+                        </datalist>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Giống</label>
+                        <input type="text" name="breed" class="form-control" value="{{pet.breed}}" maxlength="100">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Giới tính</label>
+                        <select name="sex" class="form-select">
+                            <option value="">--</option>
+                            <option value="Đực" {{#if (eq pet.sex "Đực")}}selected{{/if}}>Đực</option>
+                            <option value="Cái" {{#if (eq pet.sex "Cái")}}selected{{/if}}>Cái</option>
+                            {{#if pet.sex}}{{#unless (or (eq pet.sex "Đực") (eq pet.sex "Cái"))}}<option value="{{pet.sex}}" selected>{{pet.sex}}</option>{{/unless}}{{/if}}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Ngày sinh</label>
+                        <input type="date" name="day_born" class="form-control" value="{{formatDateForInput pet.day_born}}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Cân nặng (kg)</label>
+                        <input type="number" name="weight" class="form-control" value="{{pet.weight}}" step="0.01" min="0" max="9999">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Ghi chú</label>
+                        <textarea name="notes" class="form-control" rows="3">{{pet.notes}}</textarea>
+                    </div>
+                </div>
+                <div class="text-end mt-4">
+                    <a href="/customer/pets" class="btn btn-light me-2">Huỷ</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>{{#if isAdd}}Thêm thú cưng{{else}}Lưu thay đổi{{/if}}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

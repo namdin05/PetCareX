@@ -1,136 +1,142 @@
-<div class="container py-5">
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h3 class="fw-bold mb-0"><i class="bi bi-clock-history text-primary me-2"></i>Lịch sử của {{pet.name}}</h3>
+        <a href="/customer/pets" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Danh sách thú cưng</a>
+    </div>
 
-    {{!-- 1. HEADER & NÚT QUAY LẠI --}}
-    <div class="row align-items-center mb-4">
-        <div class="col-md-7">
-            <h2 class="fw-bold text-primary mb-1">
-                <i class="fas fa-file-medical-alt me-2"></i>Hồ sơ sức khỏe
-            </h2>
-            <p class="text-muted mb-0">Theo dõi lịch sử khám bệnh và tiêm chủng của thú cưng.</p>
-        </div>
-        <div class="col-md-5 text-md-end mt-3 mt-md-0">
-            <a href="/customer" class="btn btn-outline-secondary rounded-pill hover-shadow">
-                <i class="fas fa-arrow-left me-2"></i>Về Trang chính
-            </a>
-            <a href="/customer/appointment" class="btn btn-primary rounded-pill shadow-sm ms-2">
-                <i class="fas fa-calendar-plus me-1"></i> Đặt lịch mới
-            </a>
+    <div class="card card-modern mb-4">
+        <div class="card-body p-4">
+            <div class="row g-3 small">
+                <div class="col-6 col-md-2"><div class="text-muted">Loài</div><div class="fw-semibold">{{pet.species}}</div></div>
+                <div class="col-6 col-md-2"><div class="text-muted">Giống</div><div class="fw-semibold">{{#if pet.breed}}{{pet.breed}}{{else}}—{{/if}}</div></div>
+                <div class="col-6 col-md-2"><div class="text-muted">Giới tính</div><div class="fw-semibold">{{#if pet.sex}}{{pet.sex}}{{else}}—{{/if}}</div></div>
+                <div class="col-6 col-md-2"><div class="text-muted">Ngày sinh</div><div class="fw-semibold">{{#if pet.day_born}}{{formatDate pet.day_born}}{{else}}—{{/if}}</div></div>
+                <div class="col-6 col-md-2"><div class="text-muted">Cân nặng</div><div class="fw-semibold">{{#if pet.weight}}{{pet.weight}} kg{{else}}—{{/if}}</div></div>
+                <div class="col-6 col-md-2"><div class="text-muted">Sức khoẻ</div><div class="fw-semibold">{{#if pet.health_status}}{{pet.health_status}}{{else}}—{{/if}}</div></div>
+            </div>
         </div>
     </div>
 
-    {{!-- 2. BẢNG DỮ LIỆU --}}
-    <div class="card shadow-sm border-0 overflow-hidden">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="bg-light text-secondary">
-                    <tr>
-                        <th scope="col" class="py-3 ps-4" style="width: 15%;">Ngày & Bác sĩ</th>
-                        <th scope="col" class="py-3" style="width: 35%;">Kết quả khám</th>
-                        <th scope="col" class="py-3" style="width: 25%;">Đơn thuốc</th>
-                        <th scope="col" class="py-3 pe-4" style="width: 25%;">Tiêm chủng</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {{#if history.length}}
-                        {{#each history}}
-                        <tr>
-                            {{!-- Cột 1: Thông tin chung (Ngày + Bác sĩ) --}}
-                            <td class="ps-4">
-                                <div class="fw-bold text-dark date-format" data-date="{{this.examination_date}}">
-                                    {{this.examination_date}}
-                                </div>
-                                <div class="small text-muted mt-1">
-                                    <i class="fas fa-user-md me-1"></i>BS. {{this.doctor_name}}
-                                </div>
-                            </td>
+    <ul class="nav nav-pills mb-3" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-exam" type="button">
+            <i class="bi bi-clipboard2-pulse me-1"></i>Khám bệnh <span class="badge bg-light text-dark">{{examinations.length}}</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-vac" type="button">
+            <i class="bi bi-shield-plus me-1"></i>Tiêm phòng <span class="badge bg-light text-dark">{{vaccinations.length}}</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-pkg" type="button">
+            <i class="bi bi-box-seam me-1"></i>Gói tiêm <span class="badge bg-light text-dark">{{packages.length}}</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-inv" type="button">
+            <i class="bi bi-receipt me-1"></i>Hoá đơn <span class="badge bg-light text-dark">{{invoices.length}}</span></button></li>
+    </ul>
 
-                            {{!-- Cột 2: Thông tin khám (Triệu chứng + Chẩn đoán) --}}
-                            <td>
-                                {{#if this.diagnosis}}
-                                    <div class="mb-1">
-                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">Chẩn đoán</span>
-                                        <span class="fw-bold text-dark ms-1">{{this.diagnosis}}</span>
-                                    </div>
-                                    {{#if this.symptoms}}
-                                        <div class="small text-muted">
-                                            <i class="fas fa-notes-medical me-1"></i>Triệu chứng: {{this.symptoms}}
-                                        </div>
-                                    {{/if}}
-                                {{else}}
-                                    <span class="text-muted opacity-50 small">-- Không khám bệnh --</span>
-                                {{/if}}
-                            </td>
-
-                            {{!-- Cột 3: Thuốc --}}
-                            <td>
-                                {{#if this.medicine_name}}
-                                    <div class="d-flex align-items-center">
-                                        <i class="fas fa-capsules text-success me-2"></i>
-                                        <div>
-                                            <div class="fw-bold text-dark">{{this.medicine_name}}</div>
-                                            <small class="text-muted">Số lượng: <span class="fw-bold">{{this.quantity}}</span></small>
-                                        </div>
-                                    </div>
-                                {{else}}
-                                    <span class="text-muted opacity-50 small">-</span>
-                                {{/if}}
-                            </td>
-
-                            {{!-- Cột 4: Vaccine --}}
-                            <td class="pe-4">
-                                {{#if this.vaccine_name}}
-                                    <div class="bg-info bg-opacity-10 p-2 rounded border border-info border-opacity-25">
-                                        <div class="fw-bold text-info"><i class="fas fa-syringe me-1"></i>{{this.vaccine_name}}</div>
-                                        {{#if this.vaccination_date}}
-                                            <div class="small text-muted mt-1">
-                                                Ngày tiêm: <span class="date-format" data-date="{{this.vaccination_date}}">{{this.vaccination_date}}</span>
-                                            </div>
-                                        {{/if}}
-                                    </div>
-                                {{else}}
-                                    <span class="text-muted opacity-50 small">-</span>
-                                {{/if}}
-                            </td>
-                        </tr>
-                        {{/each}}
-                    {{else}}
-                        {{!-- Trạng thái trống --}}
-                        <tr>
-                            <td colspan="4" class="text-center py-5 text-muted">
-                                <div class="mb-3 opacity-50">
-                                    <i class="fas fa-file-medical fa-3x"></i>
-                                </div>
-                                <h5>Chưa có lịch sử khám bệnh</h5>
-                                <p>Hồ sơ sức khỏe của bé hiện đang trống.</p>
-                            </td>
-                        </tr>
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="tab-exam">
+            {{#each examinations}}
+            <div class="card card-modern mb-3">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap justify-content-between mb-2">
+                        <h6 class="fw-bold mb-0"><i class="bi bi-calendar3 me-2 text-primary"></i>{{formatDate examination_date}}</h6>
+                        <span class="text-muted small">BS. {{doctor_name}}</span>
+                    </div>
+                    <div class="row small g-2">
+                        <div class="col-md-6"><span class="text-muted">Triệu chứng:</span> {{#if symptoms}}{{symptoms}}{{else}}—{{/if}}</div>
+                        <div class="col-md-6"><span class="text-muted">Chẩn đoán:</span> {{#if diagnosis}}{{diagnosis}}{{else}}—{{/if}}</div>
+                        {{#if re_examination_date}}
+                        <div class="col-12"><span class="badge bg-danger-subtle text-danger"><i class="bi bi-arrow-repeat me-1"></i>Tái khám: {{formatDate re_examination_date}}</span></div>
+                        {{/if}}
+                    </div>
+                    {{#if medicines.length}}
+                    <div class="table-responsive mt-3">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light"><tr><th>Thuốc</th><th class="text-center">Số lượng</th><th>Liều dùng</th></tr></thead>
+                            <tbody>
+                                {{#each medicines}}
+                                <tr><td>{{medicine_name}}</td><td class="text-center">{{quantity}} {{unit}}</td><td>{{dosage}}</td></tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                    </div>
                     {{/if}}
-                </tbody>
-            </table>
+                </div>
+            </div>
+            {{else}}
+            <div class="card card-modern"><div class="card-body text-center text-muted py-5">Chưa có lần khám nào.</div></div>
+            {{/each}}
+        </div>
+
+        <div class="tab-pane fade" id="tab-vac">
+            <div class="card card-modern">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light"><tr><th class="ps-4">Ngày tiêm</th><th>Vaccine</th><th>Loại</th><th>Liều</th><th>Bác sĩ</th></tr></thead>
+                            <tbody>
+                                {{#each vaccinations}}
+                                <tr>
+                                    <td class="ps-4">{{formatDate vaccination_date}}</td>
+                                    <td class="fw-semibold">{{vaccine_name}}</td>
+                                    <td>{{vaccine_type}}</td>
+                                    <td>{{dosage}}</td>
+                                    <td>{{doctor_name}}</td>
+                                </tr>
+                                {{else}}
+                                <tr><td colspan="5" class="text-center text-muted py-4">Chưa có lịch sử tiêm phòng.</td></tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-pkg">
+            <div class="card card-modern">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light"><tr><th class="ps-4">Gói tiêm</th><th>Giảm giá</th><th>Bắt đầu</th><th>Kết thúc</th><th>Trạng thái</th></tr></thead>
+                            <tbody>
+                                {{#each packages}}
+                                <tr>
+                                    <td class="ps-4 fw-semibold">{{package_name}}</td>
+                                    <td>{{formatDecimal discount_percentage 0}}%</td>
+                                    <td>{{formatDate start_date}}</td>
+                                    <td>{{formatDate end_date}}</td>
+                                    <td><span class="badge bg-{{statusBadge status}}">{{#if (eq status "Active")}}Đang hiệu lực{{else}}{{statusLabel status}}{{/if}}</span></td>
+                                </tr>
+                                {{else}}
+                                <tr><td colspan="5" class="text-center text-muted py-4">Chưa đăng ký gói tiêm nào.</td></tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-inv">
+            <div class="card card-modern">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light"><tr><th class="ps-4">Mã HĐ</th><th>Ngày lập</th><th>Ngày hẹn</th><th class="text-end">Tổng</th><th class="text-end">Giảm</th><th>Trạng thái</th></tr></thead>
+                            <tbody>
+                                {{#each invoices}}
+                                <tr>
+                                    <td class="ps-4">#{{invoice_id}}</td>
+                                    <td>{{formatDate invoice_date}}</td>
+                                    <td>{{formatDate appointment_date}}</td>
+                                    <td class="text-end">{{formatCurrency total_price}} đ</td>
+                                    <td class="text-end">{{formatCurrency discount}} đ</td>
+                                    <td><span class="badge bg-{{statusBadge payment_status}}">{{statusLabel payment_status}}</span></td>
+                                </tr>
+                                {{else}}
+                                <tr><td colspan="6" class="text-center text-muted py-4">Chưa có hoá đơn.</td></tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
-
-{{!-- SCRIPT FORMAT NGÀY THÁNG --}}
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        document.querySelectorAll('.date-format').forEach(el => {
-            const rawDate = el.getAttribute('data-date') || el.innerText;
-            if (rawDate) {
-                const dateObj = new Date(rawDate);
-                if (!isNaN(dateObj.getTime())) {
-                    // Format dạng dd/mm/yyyy
-                    el.innerText = dateObj.toLocaleDateString('vi-VN', {
-                        day: '2-digit', month: '2-digit', year: 'numeric'
-                    });
-                }
-            }
-        });
-    });
-</script>
-
-<style>
-    .hover-shadow:hover {
-        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
-    }
-</style>

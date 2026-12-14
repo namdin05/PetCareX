@@ -68,7 +68,7 @@
         </form>
 
         {{!-- Mẫu danh sách thuốc (còn hàng) cho JS --}}
-        <select id="medOptions" class="d-none">
+        <select id="medOptions" hidden>
             <option value="">-- Chọn thuốc --</option>
             {{#each meds}}
             <option value="{{medicine_id}}" data-stock="{{stock_quantity}}" data-unit="{{unit}}">
@@ -157,7 +157,7 @@
     reDate.min = d.toISOString().slice(0, 10);
 
     function refresh() {
-        noMed.classList.toggle('d-none', tbody.children.length > 0);
+        noMed.hidden = tbody.children.length > 0;
     }
 
     function addRow(item) {

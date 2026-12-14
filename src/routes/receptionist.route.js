@@ -85,7 +85,9 @@ async function renderCreate(req, res, extra = {}) {
         serviceModel.getServicesByBranch(branchOf(req)),
         staffModel.getDoctorsByBranch(branchOf(req))
     ]);
-    const selectedPet = req.query.pet_id ? await petModel.getPetProfile(req.query.pet_id) : null;
+    // Khi POST lỗi, pet_id lấy từ form (req.query trong Express 5 không ghi đè được)
+    const petId = extra.form?.pet_id || req.query.pet_id;
+    const selectedPet = petId ? await petModel.getPetProfile(petId) : null;
     res.render('vwReceptionist/create-appointment', {
         keyword, pets, searched: Boolean(keyword), selectedPet, services, doctors,
         today: new Date().toISOString().slice(0, 10),
@@ -119,7 +121,6 @@ router.post('/appointments/new', async (req, res) => {
         }, services);
         res.redirect('/receptionist/appointments?success=created');
     } catch (err) {
-        req.query.pet_id = pet_id;
         const message = err.constraint === 'ux_appointment_doctor_slot'
             ? 'Bác sĩ đã có lịch vào thời gian này.' : err.message;
         await renderCreate(req, res, { error: message, form: req.body });
