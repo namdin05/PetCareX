@@ -1,0 +1,159 @@
+{{#section 'css'}}
+<style>
+    .pop-up {
+        margin-top: 40px;
+        margin-bottom: 40px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1050;
+    }
+
+    .modal-content {
+        border: 2px solid #1500ff;
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .modal-header {
+        background-color: #1704c1;
+        border-bottom: 2px solid #a58f8f;
+        border-radius: 0px 0px 0 0;
+        padding-top: 15px;
+        padding-bottom: 15px;
+    }
+
+    /* Label Style */
+    .form-label {
+        font-family: 'Abhaya Libre', serif;
+        font-weight: bold;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        margin-left: 10px;
+        margin-bottom: 5px;
+    }
+</style>
+{{/section}}
+
+<div class="pop-up">
+    <div class="modal-dialog modal-dialog-centered modal-lg bg-white" style="max-width: 700px;">
+        <div class="modal-content shadow-lg">
+
+            <div class="modal-header justify-content-center position-relative">
+                <h4 class="modal-title brand-font fw-bold text-uppercase text-white" style="letter-spacing: 1px;">
+                    APPOINTMENT - CONFIRM
+                </h4>
+                <a href="/admin/appointments"           
+                    class="position-absolute end-0 top-50 translate-middle-y me-3 text-decoration-none">
+                    <i class="bi bi-x-circle-fill fs-3" style="color: #a94442;"></i>
+                </a>
+            </div> 
+
+            <div class="modal-body p-4">
+                <form method="POST">
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Customer</label>
+                            <input type="text" name="customer_name" class="form-control form-control-lg rounded-pill border-2 fs-6"
+                                value="{{appointment.customer_name}}" readonly style="border-color: #000;">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Time</label>
+                            <input type="time" name="time" class="form-control form-control-lg rounded-pill border-2 fs-6"
+                                value="{{appointment.time}}" readonly style="border-color: #000;">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Date Start</label>
+                            <input type="text" name="date" class="form-control form-control-lg rounded-pill border-2 fs-6"
+                                value="{{formatDate appointment.date_start}}" readonly style="border-color: #000;">
+                        </div>                                                              
+                    </div> 
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Service</label>
+                            <input type="text" name="service_name" class="form-control form-control-lg rounded-pill border-2 fs-6"
+                                value="{{#each service}}{{this.service_name}}{{#unless @last}}, {{/unless}}{{/each}}" readonly style="border-color: #000;">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Veterinarian</label>
+                            <select name="veterinarian" class="form-select form-select-lg rounded-pill border-2 fs-6" 
+                                style="border-color: #000;">
+                                {{#if (eq appointment.veterinarian_id null)}}
+                                    <option selected disabled>Select</option>
+                                {{else}}                                                                    
+                                    <option value="{{appointment.veterinarian_id}}" selected>{{appointment.veterinarian_name}}</option>
+                                {{/if}}
+
+                                {{#each vet}}
+                                    <option value="{{this.user_id}}">{{this.full_name}}</option>
+                                {{/each}}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Note</label>
+                        <textarea name="note" class="form-control border-2 fs-6 rounded-4" rows="3" readonly
+                            style="border-color: #000;">{{appointment.note}}</textarea>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" 
+                            class="btn btn-outline-success rounded-pill px-4 py-2 fw-bold fs-5 border-2 text-uppercase">
+                            Save
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{#section 'js'}}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.querySelector('form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const form = e.target;
+        const veterinarian = form.querySelector('[name="veterinarian"]').value;
+        
+        // Validation checks
+        if (!veterinarian || veterinarian === 'Select') {
+            Swal.fire({
+                title: 'Validation Error!',
+                text: 'Please select a veterinarian.',
+                icon: 'error',
+                confirmButtonColor: '#dc3545'
+            });
+            return;
+        }
+        
+        // Confirmation before submit
+        Swal.fire({
+            title: 'Confirm Update',
+            text: 'Are you sure you want to confirm this appointment?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#28a745',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, Confirm!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({
+                    title: 'Success!',
+                    text: 'Appointment confirmed successfully.',
+                    icon: 'success',
+                    confirmButtonText: 'OK'
+                }).then(() => {
+                    form.submit();
+                });
+            }
+        });
+    });
+</script>
+{{/section}}

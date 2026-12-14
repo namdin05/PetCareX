@@ -1,0 +1,183 @@
+{{#section 'css'}}
+<style>
+    .login-container {
+        min-height: 85vh; 
+        background-image: url('/static/images/bg.png'); 
+        background-size: cover;
+        background-position: center center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        border-radius: 30px;
+    }
+
+    .custom-input-group {
+        background: rgba(255, 255, 255, 0.9);
+        border: 2px solid transparent;
+        border-radius: 50px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+
+    .custom-input-group:focus-within {
+        border-color: #2d5bff;
+        box-shadow: 0 0 0 4px rgba(45, 91, 255, 0.15);
+        background: #fff;
+    }
+
+    .form-control-custom {
+        border: none;
+        background: transparent;
+        padding: 10px 10px;
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: #333;
+    }
+
+    .input-icon {
+        background: transparent;
+        border: none;
+        color: #2d5bff;
+        padding-left: 15px;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .form-control-custom:focus {
+        box-shadow: none;
+        background: transparent;
+    }
+
+    .form-control-custom::placeholder {
+        color: #999;
+        font-weight: 400;
+    }
+
+    .btn-gradient {
+        background: linear-gradient(135deg, #2d5bff 0%, #1a45d6 100%);
+        border: none;
+        color: white;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(45, 91, 255, 0.3);
+        color: white;
+    }
+
+    .title-text {
+        letter-spacing: 1px;
+        color: #333;
+    }
+
+    .auth-logo {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #2d5bff 0%, #1a45d6 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 32px;
+        box-shadow: 0 8px 20px rgba(45, 91, 255, 0.3);
+        margin: 0 auto 20px;
+    }
+</style>
+{{/section}}
+
+<div class="login-container px-3">
+    <div class="card glass-card p-3 p-md-4" style="max-width: 450px; width: 100%;">
+        
+        <div class="text-center mb-4">
+            <div class="auth-logo">
+                <img src="/static/images/logo.png" alt="Logo" style="width: 40px; height: 40px;">
+            </div>
+            <h4 class="fw-bold title-text text-uppercase mb-1" style="font-family: 'Abhaya Libre', serif; font-size: 1.8rem; letter-spacing: 2px;">Welcome Back</h4>
+            <p class="text-secondary small mb-0">Enter your credentials to access your account</p>
+        </div>
+
+        <form method="POST">
+            <div class="mb-3 custom-input-group d-flex align-items-center">
+                <span class="input-icon"><i class="bi bi-envelope"></i></span>
+                <input type="email" class="form-control form-control-custom w-100" id="email" name="email"
+                    placeholder="Email Address" required>
+            </div>
+
+            <div class="mb-4 custom-input-group d-flex align-items-center">
+                <span class="input-icon"><i class="bi bi-lock"></i></span>
+                <input type="password" class="form-control form-control-custom w-100" id="password" name="password"
+                    placeholder="Password" required>
+            </div>
+            
+            <div class="d-flex justify-content-end mb-4">
+                <a href="/forgot-password" class="text-primary text-decoration-none small fw-bold">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-gradient rounded-pill w-100 py-3 fw-bold shadow-sm mb-3 fs-6 text-uppercase">
+                Sign In
+            </button>
+
+            <div class="text-center border-top pt-3 border-secondary-subtle">
+                <span class="text-secondary small">Don't have an account?</span>
+                <a href="/signup" class="text-primary text-decoration-none fw-bold small ms-1">Create Account</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{#section 'js'}}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    {{#if err_message}}
+    Swal.fire({
+        title: 'Login Failed!',
+        text: '{{err_message}}',
+        icon: 'error',
+        confirmButtonText: 'Try Again',
+        confirmButtonColor: '#2d5bff'
+    });
+    {{/if}}
+    document.querySelector('form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const email = formData.get('email');
+        const password = formData.get('password');
+        
+        if (!email || !password) {
+            Swal.fire({
+                title: 'Error!',
+                text: 'Please fill in all fields.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+        
+        // For demo purposes - you can remove this and let form submit naturally
+        //Swal.fire({
+        //    title: 'Signing in...',
+        //    text: 'Please wait while we verify your credentials.',
+        //    icon: 'info',
+         //   timer: 1000,
+        //    timerProgressBar: true,
+         //   showConfirmButton: false
+        //}).then(() => {
+         //   e.target.submit();
+        //});
+
+        e.target.submit();
+    });
+</script>
+{{/section}}

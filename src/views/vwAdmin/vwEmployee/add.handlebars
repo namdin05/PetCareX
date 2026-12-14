@@ -1,0 +1,164 @@
+{{#section 'css'}}
+<style>
+
+    .pop-up {
+    ;
+        margin-top: 80px;
+        margin-bottom: 80px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1050;
+    }
+    .modal-content {
+        border: 3px solid #2600ff;
+        border-radius: 25px;
+    }
+
+    .modal-header {
+        background-color: #0900b8;
+        border-radius: 20px 0 20px 0;
+        border-radius: 22px 22px 0 0;
+    }
+</style>
+
+{{/section}}
+
+<div class="pop-up">
+    <div class="modal-dialog modal-dialog-centered bg-white">
+        <div class="modal-content shadow-lg">
+
+            <div class="modal-header justify-content-center position-relative py-3">
+                <h4 class="modal-title brand-font fw-bold text-uppercase text-white">New Employee</h4>
+                <a href="/admin/employees"
+                    class="position-absolute end-0 top-50 translate-middle-y me-3 text-danger fs-3 text-decoration-none">
+                    <i class="bi bi-x-circle-fill"></i>
+                </a>
+            </div>
+
+            <div class="modal-body p-5">
+                <form method="POST" id="frmEmp">
+                    <div class="mb-4">
+                        <input type="text" name="email" class="form-control form-control-lg rounded-pill border-2 fs-6"
+                            placeholder="EMAIL" style="border-color: #ccc;">
+                    </div>
+
+                    <div class="mb-4">
+                        <input type="text" name="full_name"
+                            class="form-control form-control-lg rounded-pill border-2 fs-6" placeholder="NAME"
+                            style="border-color: #ccc;">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <input type="tel" name="phone"
+                                class="form-control form-control-lg rounded-pill border-2 fs-6" placeholder="PHONE"
+                                style="border-color: #ccc;">
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <select name="role"
+                                class="form-select form-select-lg rounded-pill border-2 fs-6 text-uppercase text-muted"
+                                style="border-color: #ccc;">
+                                <option selected disabled>ROLE</option>
+                                <option value="admin">Admin</option>
+                                <option value="veterinarian">Veterinarian</option>
+                                <option value="staff">Staff</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button type="submit"
+                            class="btn btn-outline-primary rounded-pill px-5 py-2 fw-bold text-uppercase border-2">
+                            Submit
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{#section 'js'}}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    {{#if err_message}}
+    Swal.fire({
+        title: 'Error!',
+        text: '{{err_message}}',
+        icon: 'error',
+        confirmButtonText: 'Try Again',
+        confirmButtonColor: '#dc3545'
+    });
+    {{/if}}
+    {{#if success_message}}
+    Swal.fire({
+        title: 'Success!',
+        text: '{{success_message}}',
+        icon: 'success',
+        confirmButtonText: 'Back to Employee List',
+        confirmButtonColor: '#28a745'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = '/admin/employees';
+        }
+    });
+    {{/if}}
+    document.querySelector('#frmEmp').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const form = e.target;
+        const email = form.querySelector('[name="email"]').value.trim();
+        const fullName = form.querySelector('[name="full_name"]').value.trim();
+        const phone = form.querySelector('[name="phone"]').value.trim();
+        const role = form.querySelector('[name="role"]').value;
+        
+        if (!email || !fullName || !role || role === 'ROLE') {
+            Swal.fire({
+                title: 'Notification',
+                text: 'Please fill in all required fields!',
+                icon: 'warning',
+                confirmButtonColor: '#dc3545'
+            });
+            return;
+        }
+        
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            Swal.fire({ 
+                title: 'Email Error', 
+                text: 'Invalid email format (e.g., abc@gmail.com)', 
+                icon: 'error',
+                confirmButtonColor: '#dc3545'
+            });
+            return;
+        }
+        
+        if (fullName.length < 2) {
+            Swal.fire({ 
+                title: 'Name Error', 
+                text: 'Full name must be at least 2 characters', 
+                icon: 'error',
+                confirmButtonColor: '#dc3545'
+            });
+            return;
+        }
+        
+        // Validate Phone (if provided)
+        if (phone) {
+            const phoneRegex = /^[0-9]{10,11}$/;
+            if (!phoneRegex.test(phone.replace(/\s/g, ''))) {
+                Swal.fire({ 
+                    title: 'Phone Error', 
+                    text: 'Phone number must be 10-11 digits', 
+                    icon: 'error',
+                    confirmButtonColor: '#dc3545'
+                });
+                return;
+            }
+        }
+        
+        // --- STEP 3: SUBMIT FORM IF ALL VALID ---
+        form.submit();
+    });
+</script>
+{{/section}}

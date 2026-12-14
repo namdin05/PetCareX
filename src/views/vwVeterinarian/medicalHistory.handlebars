@@ -1,0 +1,331 @@
+{{#section 'css'}}
+<style>
+    .history-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border: none;
+        overflow: hidden;
+    }
+
+    .history-header {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-bottom: 2px solid #dee2e6;
+        padding: 1.5rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .history-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0;
+        font-family: 'Abhaya Libre', serif;
+        text-transform: uppercase;
+        color: #2c3e50;
+        letter-spacing: 0.5px;
+    }
+
+    .close-button {
+        background: #dc3545;
+        border: none;
+        color: white;
+        border-radius: 8px;
+        padding: 8px 16px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+    }
+
+    .close-button:hover {
+        background: #c82333;
+        color: white;
+    }
+
+    .history-content {
+        padding: 2rem;
+    }
+
+    .history-table {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid #dee2e6;
+    }
+
+    .table-header {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        font-weight: 700;
+        color: #2c3e50;
+        font-family: 'Abhaya Libre', serif;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border: none;
+    }
+
+    .table-row {
+        transition: all 0.3s ease;
+        border-bottom: 1px solid #f1f3f4;
+    }
+
+    .table-row:hover {
+        background-color: #f8f9fa;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .table-cell {
+        padding: 15px 20px;
+        font-weight: 600;
+        color: #495057;
+        vertical-align: middle;
+    }
+
+    .status-badge {
+        padding: 6px 15px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .status-completed {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+    }
+
+    .status-confirmed {
+        background: linear-gradient(135deg, #007bff 0%, #17a2b8 100%);
+        color: white;
+        box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+    }
+
+    .date-text {
+        font-weight: 700;
+        color: #495057;
+        font-size: 0.95rem;
+    }
+
+    .doctor-name {
+        color: #007bff;
+        font-weight: 700;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .doctor-name:hover {
+        color: #0056b3;
+        text-decoration: underline;
+    }
+
+    .note-text {
+        color: #6c757d;
+        font-style: italic;
+        max-width: 200px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .no-history-section {
+        text-align: center;
+        padding: 80px 40px;
+    }
+
+    .no-history-icon {
+        font-size: 6rem;
+        color: #6c757d;
+        margin-bottom: 30px;
+    }
+
+    .no-history-title {
+        color: #2c3e50;
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 15px;
+        font-family: 'Abhaya Libre', serif;
+    }
+
+    .no-history-description {
+        color: #6c757d;
+        font-size: 1.1rem;
+        margin-bottom: 40px;
+        line-height: 1.6;
+    }
+
+    .back-button {
+        background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        border: none;
+        border-radius: 50px;
+        padding: 15px 40px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: white;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 25px rgba(108, 117, 125, 0.3);
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .back-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 35px rgba(108, 117, 125, 0.4);
+        background: linear-gradient(135deg, #495057 0%, #343a40 100%);
+        color: white;
+    }
+
+</style>
+{{/section}}
+
+<div class="container-fluid py-4">
+    <a href="javascript:history.back()" class="text-dark text-decoration-none"><i class="bi bi-arrow-left fs-4"></i></a>
+    <div class="history-card">
+        
+        
+        <!-- Header Section -->
+        <div class="history-header">
+            <h1 class="history-title">Medical History</h1>
+            
+        </div>
+
+            <!-- Content Section -->
+            <div class="history-content">
+                {{#if medicalHistory.length}}
+                    <!-- Medical History Table -->
+                    <div class="history-table">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr class="table-header">
+                                    <th class="table-cell">Date</th>
+                                    <th class="table-cell">Time</th>
+                                    <th class="table-cell">Doctor</th>
+                                    <th class="table-cell">Status</th>
+                                    <th class="table-cell">Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#each medicalHistory}}
+                                <tr class="table-row">
+                                    <td class="table-cell">
+                                        <div class="date-text">
+                                            {{formatDate date_start}}
+                                        </div>
+                                    </td>
+                                    <td class="table-cell">
+                                        <div class="date-text">
+                                            {{time}}
+                                        </div>
+                                    </td>
+                                    <td class="table-cell">
+                                        <a href="#" class="doctor-name">
+                                            {{veterinarian_name}}
+                                        </a>
+                                    </td>
+                                    <td class="table-cell">
+                                        <span class="status-badge status-{{status}}">
+                                            {{#if (eq status 'completed')}}
+                                                <i class="bi bi-check-circle me-1"></i>Completed
+                                            {{else if (eq status 'confirmed')}}
+                                                <i class="bi bi-clock me-1"></i>Confirmed
+                                            {{else}}
+                                                {{status}}
+                                            {{/if}}
+                                        </span>
+                                    </td>
+                                    <td class="table-cell">
+                                        {{#if note}}
+                                            <div class="note-text" title="{{note}}">
+                                                {{note}}
+                                            </div>
+                                        {{else}}
+                                            <span class="text-muted">No notes</span>
+                                        {{/if}}
+                                    </td>
+                                    
+                                </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a href="javascript:history.back()" class="back-button">
+                            <i class="bi bi-arrow-left me-2"></i>Back to Pet Info
+                        </a>
+                    </div>
+
+                {{else}}
+                    <!-- No Medical History -->
+                    <div class="no-history-section">
+                        <i class="bi bi-journal-medical no-history-icon"></i>
+                        <h2 class="no-history-title">No Medical History Found</h2>
+                        <p class="no-history-description">
+                            This pet doesn't have any medical history yet. Medical records will appear here after completed appointments.
+                        </p>
+                        
+                        <a href="javascript:history.back()" class="btn btn-outline-dark">
+                            <i class="bi bi-arrow-left me-2"></i>Back to Pet Info
+                        </a>
+                    </div>
+                {{/if}}
+            </div>
+    </div>
+</div>
+
+{{#section 'js'}}
+<script>
+function viewDetails(appointmentId) {
+    Swal.fire({
+        icon: 'info',
+        title: 'Appointment Details',
+        text: 'Redirecting to appointment details page...',
+        confirmButtonColor: '#2d5bff',
+        timer: 1500,
+        timerProgressBar: true
+    }).then(() => {
+        // Example: redirect to appointment details page
+        // window.location.href = `/vet/appointment/details/${appointmentId}`;
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Add hover effects and animations
+    const tableRows = document.querySelectorAll('.table-row');
+    
+    tableRows.forEach(row => {
+        row.addEventListener('mouseenter', function() {
+            // No transform effect
+        });
+        
+        row.addEventListener('mouseleave', function() {
+            // No transform effect
+        });
+    });
+    
+    // Tooltip functionality for long notes
+    const noteElements = document.querySelectorAll('.note-text');
+    noteElements.forEach(element => {
+        if (element.scrollWidth > element.clientWidth) {
+            element.style.cursor = 'help';
+            element.addEventListener('click', function() {
+                Swal.fire({
+                    title: 'Full Note',
+                    text: this.getAttribute('title'),
+                    icon: 'info',
+                    confirmButtonColor: '#2d5bff',
+                    width: '600px'
+                });
+            });
+        }
+    });
+});
+</script>
+{{/section}}

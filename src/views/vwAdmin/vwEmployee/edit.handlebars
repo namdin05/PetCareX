@@ -1,0 +1,172 @@
+{{#section 'css'}}
+<style>
+    .pop-up {
+        margin-top: 40px;
+        margin-bottom: 40px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1050;
+    }
+
+    .modal-content {
+        border: 2px solid #0000ff; 
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .modal-header {
+        background-color: #0a009d; 
+        border-bottom: 2px solid #a58f8f;
+        border-radius: 0px 0px 0 0;
+        padding-top: 15px;
+        padding-bottom: 15px;
+    }
+
+    .form-label {
+        font-weight: bold;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        margin-left: 10px; 
+        margin-bottom: 5px;
+    }
+</style>
+{{/section}}
+
+<div class="pop-up">
+    <div class="modal-dialog modal-dialog-centered modal-lg bg-white" style="max-width: 800px;">
+        <div class="modal-content shadow-lg">
+
+            <div class="modal-header justify-content-center position-relative">
+                <h4 class="modal-title brand-font fw-bold text-uppercase text-white" style="letter-spacing: 1px;">Employee Profile</h4>
+                <a href="/admin/employees"
+                    class="position-absolute end-0 top-50 translate-middle-y me-3 text-danger fs-3 text-decoration-none">
+                    <i class="bi bi-x-circle-fill" style="color: #a94442;"></i>
+                </a>
+            </div>
+
+            <div class="modal-body p-5">
+                <form method="POST">
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label">ID</label>
+                            <input type="text" name="id" class="form-control form-control-lg rounded-pill border-2 fs-6"
+                                value="#{{employee.user_id}}" readonly style="border-color: #000;">
+                        </div>
+                        <div class="col-md-9">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" name="full_name" class="form-control form-control-lg rounded-pill border-2 fs-6"
+                                value="{{employee.full_name}}" style="border-color: #000;">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control form-control-lg rounded-pill border-2 fs-6"
+                                value="{{employee.email}}" style="border-color: #000;">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" name="phone" class="form-control form-control-lg rounded-pill border-2 fs-6"
+                                value="{{employee.phone}}" style="border-color: #000;">
+                        </div>
+                    </div>
+
+                    <div class="mb-5">
+                        <label class="form-label">Address</label>
+                        <input type="text" name="address" class="form-control form-control-lg rounded-pill border-2 fs-6"
+                            value="{{employee.address}}" style="border-color: #000;">
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-3">
+                        <button type="submit" 
+                            class="btn btn-outline-primary rounded-pill px-4 py-2 fw-bold fs-5 border-2">
+                            Update
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{#section 'js'}}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.querySelector('form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const form = e.target;
+        const email = form.querySelector('[name="email"]').value.trim();
+        const fullName = form.querySelector('[name="full_name"]').value.trim();
+        const phone = form.querySelector('[name="phone"]').value.trim();
+        
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const phoneRegex = /^[0-9]{10,11}$/;
+        
+        if (!email) {
+            Swal.fire({
+                title: 'Validation Error!',
+                text: 'Email is required.',
+                icon: 'error',
+                confirmButtonColor: '#dc3545'
+            });
+            return;
+        }
+        
+        if (!emailRegex.test(email)) {
+            Swal.fire({
+                title: 'Validation Error!',
+                text: 'Please enter a valid email address.',
+                icon: 'error',
+                confirmButtonColor: '#dc3545'
+            });
+            return;
+        }
+        
+        if (!fullName) {
+            Swal.fire({
+                title: 'Validation Error!',
+                text: 'Full name is required.',
+                icon: 'error',
+                confirmButtonColor: '#dc3545'
+            });
+            return;
+        }
+        
+        if (phone && !phoneRegex.test(phone)) {
+            Swal.fire({
+                title: 'Validation Error!',
+                text: 'Phone number must be 10-11 digits.',
+                icon: 'error',
+                confirmButtonColor: '#dc3545'
+            });
+            return;
+        }
+        
+        Swal.fire({
+            title: 'Confirm Update',
+            text: 'Are you sure you want to update this employee?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#28a745',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, Update!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({
+                    title: 'Success!',
+                    text: 'Employee updated successfully.',
+                    icon: 'success',
+                    confirmButtonText: 'OK'
+                }).then(() => {
+                    form.submit();
+                });
+            }
+        });
+    });
+</script>
+{{/section}}
