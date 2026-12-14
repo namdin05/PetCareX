@@ -1,0 +1,165 @@
+{{#section 'css'}}
+<style>
+    .profile-avatar { width: 96px; height: 96px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                      font-size: 2.5rem; font-weight: 700; color: #fff; background: linear-gradient(135deg, #0d6efd, #0dcaf0);
+                      margin: 0 auto; }
+    .profile-card { border: none; border-radius: 1rem; box-shadow: 0 4px 20px rgba(0,0,0,.05); }
+</style>
+{{/section}}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0"><i class="bi bi-person-circle text-primary me-2"></i>Hồ sơ cá nhân</h3>
+        <a href="{{homeUrl}}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Quay lại</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card profile-card mb-4">
+                <div class="card-body text-center p-4">
+                    <div class="profile-avatar mb-3">{{getInitial profile.full_name}}</div>
+                    <h5 class="fw-bold mb-1">{{profile.full_name}}</h5>
+                    <div class="text-muted small mb-3">@{{profile.username}}</div>
+                    {{#if isCustomer}}
+                        <span class="badge rounded-pill
+                            {{#if (eq profile.membership_level "VIP")}}bg-warning text-dark{{else if (eq profile.membership_level "Friendly")}}bg-info text-dark{{else}}bg-secondary{{/if}}">
+                            <i class="bi bi-star-fill me-1"></i>Thành viên {{profile.membership_level}}
+                        </span>
+                    {{else}}
+                        <span class="badge rounded-pill bg-primary">{{profile.position}}</span>
+                    {{/if}}
+                </div>
+                <ul class="list-group list-group-flush small">
+                    {{#if isCustomer}}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Điểm tích luỹ</span><strong>{{formatNumber profile.loyalty_points}}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Chi tiêu năm nay</span><strong>{{formatCurrency profile.total_spending_year}} đ</strong>
+                    </li>
+                    {{#if profile.cccd}}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">CCCD</span><span>{{profile.cccd}}</span>
+                    </li>
+                    {{/if}}
+                    <li class="list-group-item text-center">
+                        <a href="/customer/loyalty" class="text-decoration-none">Xem quyền lợi thành viên <i class="bi bi-chevron-right"></i></a>
+                    </li>
+                    {{else}}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Chức vụ</span><span>{{profile.position}}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Chi nhánh</span><span>{{profile.branch_name}}</span>
+                    </li>
+                    {{#if profile.specialization}}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Chuyên môn</span><span>{{profile.specialization}}</span>
+                    </li>
+                    {{/if}}
+                    {{#if profile.hire_date}}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Ngày vào làm</span><span>{{formatDate profile.hire_date}}</span>
+                    </li>
+                    {{/if}}
+                    {{/if}}
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card profile-card mb-4">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-pencil-square text-primary me-2"></i>Thông tin cá nhân</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" action="/profile/update">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
+                                <input type="text" name="full_name" class="form-control" value="{{profile.full_name}}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                <input type="email" name="email" class="form-control" value="{{profile.email}}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Số điện thoại</label>
+                                <input type="tel" name="phone_number" class="form-control" value="{{profile.phone_number}}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Giới tính</label>
+                                <select name="gender" class="form-select">
+                                    <option value="">--</option>
+                                    <option value="M" {{#if (eq profile.gender "M")}}selected{{/if}}>Nam</option>
+                                    <option value="F" {{#if (eq profile.gender "F")}}selected{{/if}}>Nữ</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Ngày sinh</label>
+                                <input type="date" name="date_of_birth" class="form-control" value="{{formatDateForInput profile.date_of_birth}}">
+                            </div>
+                            {{#if isCustomer}}
+                            <div class="col-12">
+                                <label class="form-label">Địa chỉ</label>
+                                <input type="text" name="address" class="form-control" value="{{profile.address}}">
+                            </div>
+                            {{else}}
+                            <div class="col-md-6">
+                                <label class="form-label">Chức vụ</label>
+                                <input type="text" class="form-control" value="{{profile.position}}" readonly disabled>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Chi nhánh</label>
+                                <input type="text" class="form-control" value="{{profile.branch_name}}" readonly disabled>
+                            </div>
+                            {{/if}}
+                        </div>
+                        <div class="text-end mt-4">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Lưu thay đổi</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card profile-card">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-shield-lock text-primary me-2"></i>Đổi mật khẩu</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" action="/profile/change-password" id="pwForm">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Mật khẩu hiện tại</label>
+                                <input type="password" name="current_password" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Mật khẩu mới</label>
+                                <input type="password" name="new_password" id="new_password" class="form-control" minlength="6" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Xác nhận mật khẩu mới</label>
+                                <input type="password" name="confirm_password" id="confirm_password" class="form-control" minlength="6" required>
+                            </div>
+                        </div>
+                        <div class="text-end mt-4">
+                            <button type="submit" class="btn btn-warning"><i class="bi bi-key me-1"></i>Đổi mật khẩu</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{#section 'js'}}
+<script>
+    (function () {
+        const np = document.getElementById('new_password');
+        const cp = document.getElementById('confirm_password');
+        const check = () => cp.setCustomValidity(cp.value && cp.value !== np.value ? 'Mật khẩu xác nhận không khớp' : '');
+        np.addEventListener('input', check);
+        cp.addEventListener('input', check);
+    })();
+</script>
+{{/section}}

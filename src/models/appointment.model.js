@@ -1,472 +1,166 @@
 import db from '../config/database.js';
 
-export function getAppointmentByID(appointment_id) {
-    return db('appointments as ap')
-        .join('users as cus', 'ap.customer_id', 'cus.user_id')
-        .leftJoin('users as vet', 'ap.veterinarian_id', 'vet.user_id')
-        .leftJoin('pets as p', 'ap.pet_id', 'p.pet_id')
-        .select('ap.*', 'cus.full_name as customer_name', 'vet.full_name as veterinarian_name', 'p.name as pet_name')
-        .where('ap.appointment_id', appointment_id).first();
-}
+export const STATUSES = ['Scheduled', 'Confirmed', 'Completed', 'Cancelled', 'Need re-exam'];
 
-export function updateAppointmentStatus(appointment_id, status) {
-    return db('appointments')
-        .where('appointment_id', appointment_id)
-        .update({ status: status });
-}
-
-export function countByAppointment() {
-    return db('appointments as ap')
-    .count('ap.appointment_id as count').first();
-}
-
-export function findPageByAppointment(limit, offset) {
-    return db('appointments as ap')
-        .join('users as cus', 'ap.customer_id', 'cus.user_id')
-        .leftJoin('users as vet', 'ap.veterinarian_id', 'vet.user_id')
-        .select(
-            'ap.*',
-            'cus.full_name as customer_name',
-            'vet.full_name as veterinarian_name',
-        )
-        .limit(limit)
-        .offset(offset).orderBy('ap.appointment_id', 'asc');
-}
-
-export function countByStatus(status) {
-    return db('appointments')
-        .where('status', status)
-        .count('appointment_id as count').first();
-}
-
-export function findPageByStatus(status, limit, offset) {
-    return db('appointments as ap')
-        .join('users as cus', 'ap.customer_id', 'cus.user_id')
-        .leftJoin('users as vet', 'ap.veterinarian_id', 'vet.user_id')
-        .select(
-            'ap.*',
-            'cus.full_name as customer_name',
-            'vet.full_name as veterinarian_name',
-        )
-        .where('ap.status', status)
-        .limit(limit)
-        .offset(offset).orderBy('ap.appointment_id', 'asc');
-}
-
-export function searchAppointments(field, query, limit, offset) {
-    const baseQuery = db('appointments as ap')
-        .join('users as cus', 'ap.customer_id', 'cus.user_id')
-        .leftJoin('users as vet', 'ap.veterinarian_id', 'vet.user_id')
-        .select(
-            'ap.*',
-            'cus.full_name as customer_name',
-            'vet.full_name as veterinarian_name',
-        );
-
-    switch (field) {
-        case 'id':
-            return baseQuery
-                .where('ap.appointment_id', '=', query)
-                .limit(limit)
-                .offset(offset)
-                .orderBy('ap.appointment_id', 'asc');
-        case 'customer':
-            return baseQuery
-                .where('cus.full_name', 'ilike', `%${query}%`)
-                .limit(limit)
-                .offset(offset)
-                .orderBy('ap.appointment_id', 'asc');
-        case 'veterinarian':
-            return baseQuery
-                .where('vet.full_name', 'ilike', `%${query}%`)
-                .limit(limit)
-                .offset(offset)
-                .orderBy('ap.appointment_id', 'asc');
-        case 'status':
-            return baseQuery
-                .where('ap.status', 'ilike', `%${query}%`)
-                .limit(limit)
-                .offset(offset)
-                .orderBy('ap.appointment_id', 'asc');
-        default:
-            // Search text fields only (exclude appointment_id as it requires a number)
-            return baseQuery
-                .where(function() {
-                    this.where('cus.full_name', 'ilike', `%${query}%`)
-                        .orWhere('vet.full_name', 'ilike', `%${query}%`)
-                        .orWhere('ap.status', 'ilike', `%${query}%`);
-                })
-                .limit(limit)
-                .offset(offset)
-                .orderBy('ap.appointment_id', 'asc');
-    }
-}
-
-export function countSearchAppointments(field, query) {
-    const baseQuery = db('appointments as ap')
-        .join('users as cus', 'ap.customer_id', 'cus.user_id')
-        .leftJoin('users as vet', 'ap.veterinarian_id', 'vet.user_id');
-
-    switch (field) {
-        case 'id':
-            return baseQuery
-                .where('ap.appointment_id', '=', query)
-                .count('ap.appointment_id as count').first();
-        case 'customer':
-            return baseQuery
-                .where('cus.full_name', 'ilike', `%${query}%`)
-                .count('ap.appointment_id as count').first();
-        case 'veterinarian':
-            return baseQuery
-                .where('vet.full_name', 'ilike', `%${query}%`)
-                .count('ap.appointment_id as count').first();
-        case 'status':
-            return baseQuery
-                .where('ap.status', 'ilike', `%${query}%`)
-                .count('ap.appointment_id as count').first();
-        default:
-            // Count text fields only (exclude appointment_id as it requires a number)
-            return baseQuery
-                .where(function() {
-                    this.where('cus.full_name', 'ilike', `%${query}%`)
-                        .orWhere('vet.full_name', 'ilike', `%${query}%`)
-                        .orWhere('ap.status', 'ilike', `%${query}%`);
-                })
-                .count('ap.appointment_id as count').first();
-    }
-}
-
-export async function addAppointment(appointment) {
-    const result = await db('appointments')
-        .insert(appointment)
-        .returning('*');
-
-    const row = result[0];
-    return typeof row === 'object' ? row.appointment_id : row;
-}
-
-export function addServiceForAppointment(appointmentService) {
-    return db('appointment_services').insert(appointmentService);
-}
-
-// Get services for a specific appointment
-export function getServicesForAppointment(appointment_id) {
-    return db('appointment_services as aps')
-        .join('services as s', 'aps.service_id', 's.service_id')
-        .where('aps.appointment_id', appointment_id)
-        .select(
-            's.service_id',
-            's.service_name',
-            's.base_price'
-        );
-}   
-
-export async function getSchedule(veterinarian_id) {
-    const rows = await db('appointments as a')
-        .join('users as cus', 'a.customer_id', 'cus.user_id')
-        .leftJoin('appointment_services as as', 'a.appointment_id', 'as.appointment_id')
-        .leftJoin('services as s', 'as.service_id', 's.service_id')
-        .where('a.veterinarian_id', veterinarian_id)
-        .whereIn('a.status', ['confirmed', 'completed']) // Must fixed statuses
-        .select(
-            'a.*', 
-            'cus.user_id as customer_id',
-            'cus.full_name as customer_name',
-            's.service_id',
-            's.service_name',
-            's.base_price'
-        );
-    
-    // Group appointments and their services
-    const appointmentMap = new Map();
-    
-    rows.forEach(row => {
-        if (!appointmentMap.has(row.appointment_id)) {
-            appointmentMap.set(row.appointment_id, {
-                appointment_id: row.appointment_id,
-                customer_id: row.customer_id,
-                pet_id: row.pet_id,
-                customer_name: row.customer_name,
-                veterinarian_id: row.veterinarian_id,
-                date_start: row.date_start,
-                date_end: row.date_end,
-                time: row.time,
-                status: row.status,
-                note: row.note,
-                services: []
-            });
-        }
-        
-        appointmentMap.get(row.appointment_id).services.push({
-            service_id: row.service_id,
-            service_name: row.service_name,
-            price: row.base_price
-        });
-    });
-    
-    return Array.from(appointmentMap.values());
-}
-
-export function updateAppointment(appointment_id, updatedAppointment) {
-    return db('appointments')
-        .where('appointment_id', appointment_id)
-        .update(updatedAppointment);
-}
-
-export function updateAppointmentPet(appointment_id, pet_id) {
-    return db('appointments')
-        .where('appointment_id', appointment_id)
-        .update({ pet_id: pet_id });
-}
-
-export function getMedicalHistoryByPetID(pet_id) {
-    return db('appointments as a')
-        .where('a.pet_id', pet_id)
-        .andWhere('a.status', 'completed')
-        .join('users as cus', 'a.customer_id', 'cus.user_id')
-        .join('users as vet', 'a.veterinarian_id', 'vet.user_id')
+function detailQuery() {
+    return db('appointment as a')
+        .join('pet as p', 'a.pet_id', 'p.pet_id')
+        .join('customer as c', 'a.username', 'c.username')
+        .join('branch as b', 'a.branch_id', 'b.branch_id')
+        .leftJoin('staff as s', 'a.staff_username', 's.username')
+        .leftJoin('invoice as i', 'a.appointment_id', 'i.appointment_id')
         .select(
             'a.*',
-            'cus.full_name as customer_name',
-            'vet.full_name as veterinarian_name',
+            'p.name as pet_name', 'p.species',
+            'c.full_name as customer_name', 'c.phone_number', 'c.email as customer_email',
+            'b.branch_name',
+            's.full_name as doctor_name',
+            'i.invoice_id', 'i.payment_status', 'i.total_price', 'i.discount'
         );
-} 
-
-// HOP
-
-// Get all appointments by customer ID
-export function getAppointmentsByCustomer(customer_id) {
-    return db('appointments as ap')
-        .leftJoin('users as vet', 'ap.veterinarian_id', 'vet.user_id')
-        .leftJoin('pets as p', 'ap.pet_id', 'p.pet_id')
-        .leftJoin('appointment_services as aps', 'ap.appointment_id', 'aps.appointment_id')
-        .leftJoin('services as s', 'aps.service_id', 's.service_id')
-        .where('ap.customer_id', customer_id)
-        .select(
-            'ap.appointment_id',
-            'ap.customer_id',
-            'ap.pet_id',
-            'ap.veterinarian_id',
-            'ap.status',
-            'ap.time',
-            'ap.note',
-            db.raw("TO_CHAR(ap.date_start, 'DD/MM/YYYY') as date_start"),
-            'vet.full_name as veterinarian_name',
-            'p.name as pet_name',
-            db.raw('STRING_AGG(s.service_name, \', \') as services')
-        )
-        .groupBy('ap.appointment_id', 'vet.full_name', 'p.name')
-        .orderBy('ap.appointment_id', 'desc');
 }
 
-// Cancel appointment
-export function cancelAppointment(appointment_id, customer_id) {
-    return db('appointments')
-        .where('appointment_id', appointment_id)
-        .where('customer_id', customer_id)
-        .where('status', 'scheduled')
-        .update({ status: 'cancelled' });
-}
+/** Tạo lịch hẹn + chốt giá dịch vụ tại thời điểm đặt */
+export function createAppointment(appt, serviceIds) {
+    return db.transaction(async trx => {
+        const [a] = await trx('appointment').insert(appt).returning('*');
 
-// Get upcoming appointments
-export function getUpcomingAppointments(customer_id) {
-    return db('appointments as ap')
-        .leftJoin('users as vet', 'ap.veterinarian_id', 'vet.user_id')
-        .leftJoin('pets as p', 'ap.pet_id', 'p.pet_id')
-        .leftJoin('appointment_services as aps', 'ap.appointment_id', 'aps.appointment_id')
-        .leftJoin('services as s', 'aps.service_id', 's.service_id')
-        .where('ap.customer_id', customer_id)
-        .where('ap.status', 'scheduled')
-        .where('ap.date_start', '>=', db.fn.now())
-        .select(
-            'ap.appointment_id',
-            'ap.customer_id',
-            'ap.pet_id',
-            'ap.veterinarian_id',
-            'ap.status',
-            'ap.time',
-            'ap.note',
-            db.raw("TO_CHAR(ap.date_start, 'DD/MM/YYYY') as date_start"),
-            'vet.full_name as veterinarian_name',
-            'p.name as pet_name',
-            db.raw('STRING_AGG(s.service_name, \', \') as services')
-        )
-        .groupBy('ap.appointment_id', 'vet.full_name', 'p.name')
-        .orderBy('ap.date_start', 'asc');
-}
-
-// Get past appointments
-export function getPastAppointments(customer_id) {
-    return db('appointments as ap')
-        .leftJoin('users as vet', 'ap.veterinarian_id', 'vet.user_id')
-        .leftJoin('pets as p', 'ap.pet_id', 'p.pet_id')
-        .leftJoin('appointment_services as aps', 'ap.appointment_id', 'aps.appointment_id')
-        .leftJoin('services as s', 'aps.service_id', 's.service_id')
-        .where('ap.customer_id', customer_id)
-        .whereIn('ap.status', ['completed', 'cancelled'])
-        .select(
-            'ap.appointment_id',
-            'ap.customer_id',
-            'ap.pet_id',
-            'ap.veterinarian_id',
-            'ap.status',
-            'ap.time',
-            'ap.note',
-            db.raw("TO_CHAR(ap.date_start, 'DD/MM/YYYY') as date_start"),
-            'vet.full_name as veterinarian_name',
-            'p.name as pet_name',
-            db.raw('STRING_AGG(s.service_name, \', \') as services')
-        )
-        .groupBy('ap.appointment_id', 'vet.full_name', 'p.name')
-        .orderBy('ap.date_start', 'desc');
-}
-
-// VET SCHEDULE WITH PAGINATION AND FILTERS
-export async function getScheduleWithPagination(veterinarian_id, limit, offset) {
-    const rows = await db('appointments as a')
-        .join('users as cus', 'a.customer_id', 'cus.user_id')
-        .leftJoin('appointment_services as as', 'a.appointment_id', 'as.appointment_id')
-        .leftJoin('services as s', 'as.service_id', 's.service_id')
-        .where('a.veterinarian_id', veterinarian_id)
-        .select(
-            'a.*', 
-            'cus.user_id as customer_id',
-            'cus.full_name as customer_name',
-            's.service_id',
-            's.service_name',
-            's.base_price'
-        )
-        .limit(limit)
-        .offset(offset);
-    
-    return groupAppointmentServices(rows);
-}
-
-export function countVetSchedule(veterinarian_id) {
-    return db('appointments')
-        .where('veterinarian_id', veterinarian_id)
-        .count('* as count')
-        .first();
-}
-
-export async function getScheduleByStatus(veterinarian_id, status, limit, offset) {
-    const rows = await db('appointments as a')
-        .join('users as cus', 'a.customer_id', 'cus.user_id')
-        .leftJoin('appointment_services as as', 'a.appointment_id', 'as.appointment_id')
-        .leftJoin('services as s', 'as.service_id', 's.service_id')
-        .where('a.veterinarian_id', veterinarian_id)
-        .where('a.status', status)
-        .select(
-            'a.*', 
-            'cus.user_id as customer_id',
-            'cus.full_name as customer_name',
-            's.service_id',
-            's.service_name',
-            's.base_price'
-        )
-        .limit(limit)
-        .offset(offset);
-    
-    return groupAppointmentServices(rows);
-}
-
-export function countVetScheduleByStatus(veterinarian_id, status) {
-    return db('appointments')
-        .where('veterinarian_id', veterinarian_id)
-        .where('status', status)
-        .count('* as count')
-        .first();
-}
-
-export async function searchVetSchedule(veterinarian_id, field, query, limit, offset) {
-    let queryBuilder = db('appointments as a')
-        .join('users as cus', 'a.customer_id', 'cus.user_id')
-        .leftJoin('appointment_services as as', 'a.appointment_id', 'as.appointment_id')
-        .leftJoin('services as s', 'as.service_id', 's.service_id')
-        .where('a.veterinarian_id', veterinarian_id);
-
-    if (field === 'id') {
-        queryBuilder = queryBuilder.where('a.appointment_id', query);
-    } else if (field === 'customer') {
-        queryBuilder = queryBuilder.where('cus.full_name', 'ilike', `%${query}%`);
-    } else if (field === 'status') {
-        queryBuilder = queryBuilder.where('a.status', 'ilike', `%${query}%`);
-    } else {
-        // Search all fields
-        queryBuilder = queryBuilder.where(function() {
-            this.where('a.appointment_id', 'ilike', `%${query}%`)
-                .orWhere('cus.full_name', 'ilike', `%${query}%`)
-                .orWhere('a.status', 'ilike', `%${query}%`);
-        });
-    }
-
-    const rows = await queryBuilder
-        .select(
-            'a.*', 
-            'cus.user_id as customer_id',
-            'cus.full_name as customer_name',
-            's.service_id',
-            's.service_name',
-            's.base_price'
-        )
-        .limit(limit)
-        .offset(offset);
-
-    return groupAppointmentServices(rows);
-}
-
-export function countSearchVetSchedule(veterinarian_id, field, query) {
-    let queryBuilder = db('appointments as a')
-        .join('users as cus', 'a.customer_id', 'cus.user_id')
-        .where('a.veterinarian_id', veterinarian_id);
-
-    if (field === 'id') {
-        queryBuilder = queryBuilder.where('a.appointment_id', query);
-    } else if (field === 'customer') {
-        queryBuilder = queryBuilder.where('cus.full_name', 'ilike', `%${query}%`);
-    } else if (field === 'status') {
-        queryBuilder = queryBuilder.where('a.status', 'ilike', `%${query}%`);
-    } else {
-        queryBuilder = queryBuilder.where(function() {
-            this.where('a.appointment_id', 'ilike', `%${query}%`)
-                .orWhere('cus.full_name', 'ilike', `%${query}%`)
-                .orWhere('a.status', 'ilike', `%${query}%`);
-        });
-    }
-
-    return queryBuilder.count('* as count').first();
-}
-
-// Helper function to group appointments with their services
-function groupAppointmentServices(rows) {
-    const appointmentMap = new Map();
-    
-    rows.forEach(row => {
-        if (!appointmentMap.has(row.appointment_id)) {
-            appointmentMap.set(row.appointment_id, {
-                appointment_id: row.appointment_id,
-                customer_id: row.customer_id,
-                pet_id: row.pet_id,
-                customer_name: row.customer_name,
-                veterinarian_id: row.veterinarian_id,
-                date_start: row.date_start,
-                date_end: row.date_end,
-                time: row.time,
-                status: row.status,
-                note: row.note,
-                services: []
-            });
+        const ids = [...new Set(serviceIds.map(Number))].filter(Boolean);
+        if (ids.length) {
+            const services = await trx('service as s')
+                .join('branch_service as bs', 's.service_id', 'bs.service_id')
+                .where('bs.branch_id', appt.branch_id)
+                .whereIn('s.service_id', ids)
+                .select('s.service_id', 's.base_price');
+            if (services.length !== ids.length) {
+                throw new Error('Có dịch vụ không được cung cấp tại chi nhánh đã chọn.');
+            }
+            await trx('appointment_service').insert(services.map(s => ({
+                appointment_id: a.appointment_id,
+                service_id: s.service_id,
+                unit_price: s.base_price
+            })));
         }
-        
-        if (row.service_id) {
-            appointmentMap.get(row.appointment_id).services.push({
-                service_id: row.service_id,
-                service_name: row.service_name,
-                price: row.base_price
-            });
-        }
+        return a.appointment_id;
     });
-    
-    return Array.from(appointmentMap.values());
 }
 
+export function getById(appointmentId) {
+    return detailQuery().where('a.appointment_id', appointmentId).first();
+}
+
+export function getServices(appointmentId) {
+    return db('appointment_service as aps')
+        .join('service as s', 'aps.service_id', 's.service_id')
+        .where('aps.appointment_id', appointmentId)
+        .select('s.service_id', 's.service_name', 'aps.unit_price', 'aps.line_discount', 'aps.line_total');
+}
+
+export function update(appointmentId, data) {
+    return db('appointment').where('appointment_id', appointmentId).update(data);
+}
+
+/* ---------------- Khách hàng ---------------- */
+
+export async function getByCustomer(username, filter = 'all') {
+    const q = detailQuery().where('a.username', username);
+    if (filter === 'upcoming') {
+        q.where('a.appointment_date', '>=', db.raw('CURRENT_DATE'))
+            .whereIn('a.status', ['Scheduled', 'Confirmed'])
+            .orderBy('a.appointment_date').orderBy('a.appointment_time');
+    } else if (filter === 'past') {
+        q.where(w => w.where('a.appointment_date', '<', db.raw('CURRENT_DATE'))
+            .orWhereIn('a.status', ['Completed', 'Cancelled', 'Need re-exam']))
+            .orderBy('a.appointment_date', 'desc').orderBy('a.appointment_time', 'desc');
+    } else {
+        q.orderBy('a.appointment_date', 'desc').orderBy('a.appointment_time', 'desc');
+    }
+    const rows = await q;
+    if (rows.length) {
+        const services = await db('appointment_service as aps')
+            .join('service as s', 'aps.service_id', 's.service_id')
+            .whereIn('aps.appointment_id', rows.map(r => r.appointment_id))
+            .select('aps.appointment_id', 's.service_name', 'aps.line_total');
+        for (const r of rows) {
+            r.services = services.filter(s => s.appointment_id === r.appointment_id);
+        }
+    }
+    return rows;
+}
+
+/** Khách chỉ huỷ được lịch của mình khi chưa khám */
+export async function cancelByCustomer(appointmentId, username) {
+    const n = await db('appointment')
+        .where({ appointment_id: appointmentId, username })
+        .whereIn('status', ['Scheduled', 'Confirmed'])
+        .update({ status: 'Cancelled' });
+    return n > 0;
+}
+
+/* ---------------- Chi nhánh (quản lý / lễ tân) ---------------- */
+
+function applyBranchFilters(q, { branchId, status, excludeStatuses, date, field, keyword }) {
+    if (branchId) q.where('a.branch_id', branchId);
+    if (status) q.where('a.status', status);
+    if (excludeStatuses?.length) q.whereNotIn('a.status', excludeStatuses);
+    if (date) q.where('a.appointment_date', date);
+    if (keyword) {
+        const like = `%${keyword}%`;
+        switch (field) {
+            case 'id': if (/^\d+$/.test(keyword)) q.where('a.appointment_id', Number(keyword)); else q.whereRaw('false'); break;
+            case 'customer': q.whereILike('c.full_name', like); break;
+            case 'pet': q.whereILike('p.name', like); break;
+            case 'doctor': q.whereILike('s.full_name', like); break;
+            default:
+                q.where(w => w.whereILike('c.full_name', like).orWhereILike('p.name', like)
+                    .orWhereILike('c.phone_number', like).orWhereILike('s.full_name', like));
+        }
+    }
+    return q;
+}
+
+export function findPage(opts) {
+    const q = detailQuery()
+        .orderBy('a.appointment_date', 'desc')
+        .orderBy('a.appointment_time', 'desc')
+        .limit(opts.limit)
+        .offset(opts.offset);
+    return applyBranchFilters(q, opts);
+}
+
+export async function count(opts) {
+    const q = db('appointment as a')
+        .join('pet as p', 'a.pet_id', 'p.pet_id')
+        .join('customer as c', 'a.username', 'c.username')
+        .leftJoin('staff as s', 'a.staff_username', 's.username');
+    const row = await applyBranchFilters(q, opts).count('* as total').first();
+    return Number(row.total);
+}
+
+export function countByStatus(branchId, date = null) {
+    const q = db('appointment').where('branch_id', branchId).select('status').count('* as total').groupBy('status');
+    if (date) q.where('appointment_date', date);
+    return q;
+}
+
+/* ---------------- Bác sĩ ---------------- */
+
+export function getByDoctor(username, { today = false, status = null } = {}) {
+    const q = detailQuery().where('a.staff_username', username);
+    if (today) q.where('a.appointment_date', db.raw('CURRENT_DATE'));
+    if (status) q.where('a.status', status);
+    else q.whereIn('a.status', ['Scheduled', 'Confirmed', 'Need re-exam']);
+    return q.orderBy('a.appointment_date').orderBy('a.appointment_time');
+}
+
+/** Lịch làm việc của bác sĩ (khách xem) - chỉ hiện khung giờ đã có hẹn */
+export function getDoctorSchedules(doctorUsername = '') {
+    const q = db('appointment as a')
+        .join('staff as s', 'a.staff_username', 's.username')
+        .join('branch as b', 'a.branch_id', 'b.branch_id')
+        .where('a.appointment_date', '>=', db.raw('CURRENT_DATE'))
+        .whereNot('a.status', 'Cancelled');
+    if (doctorUsername) q.where('s.username', doctorUsername);
+    return q.select('s.full_name', 's.username', 'b.branch_name', 'a.appointment_date', 'a.appointment_time', 'a.status')
+        .orderBy('a.appointment_date')
+        .orderBy('a.appointment_time');
+}

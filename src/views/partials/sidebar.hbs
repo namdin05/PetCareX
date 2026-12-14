@@ -1,0 +1,51 @@
+{{#if (eq authUser.role "manager")}}
+<h6 class="sidebar-heading mt-3 mb-2">Quản lý chi nhánh</h6>
+<ul class="nav flex-column">
+    <li class="nav-item"><a class="nav-link" href="/manager" data-route="/manager"><i class="bi bi-speedometer2 me-3"></i>Tổng quan</a></li>
+    <li class="nav-item"><a class="nav-link" href="/manager/appointments" data-route="/manager/appointments"><i class="bi bi-calendar-check me-3"></i>Lịch hẹn</a></li>
+    <li class="nav-item"><a class="nav-link" href="/manager/customers" data-route="/manager/customers"><i class="bi bi-people-fill me-3"></i>Khách hàng</a></li>
+    <li class="nav-item"><a class="nav-link" href="/manager/staffs" data-route="/manager/staffs"><i class="bi bi-person-badge me-3"></i>Nhân viên</a></li>
+    <li class="nav-item"><a class="nav-link" href="/manager/services" data-route="/manager/services"><i class="bi bi-heart-pulse me-3"></i>Dịch vụ</a></li>
+    <li class="nav-item"><a class="nav-link" href="/manager/invoices" data-route="/manager/invoices"><i class="bi bi-receipt me-3"></i>Hoá đơn</a></li>
+</ul>
+<h6 class="sidebar-heading mt-4 mb-2">Báo cáo</h6>
+<ul class="nav flex-column">
+    <li class="nav-item"><a class="nav-link" href="/manager/revenue" data-route="/manager/revenue"><i class="bi bi-bar-chart-line me-3"></i>Doanh thu</a></li>
+</ul>
+{{/if}}
+
+{{#if (eq authUser.role "receptionist")}}
+<h6 class="sidebar-heading mt-3 mb-2">Lễ tân</h6>
+<ul class="nav flex-column">
+    <li class="nav-item"><a class="nav-link" href="/receptionist" data-route="/receptionist"><i class="bi bi-speedometer2 me-3"></i>Tổng quan</a></li>
+    <li class="nav-item"><a class="nav-link" href="/receptionist/appointments" data-route="/receptionist/appointments"><i class="bi bi-calendar-check me-3"></i>Lịch hẹn</a></li>
+    <li class="nav-item"><a class="nav-link" href="/receptionist/appointments/new" data-route="/receptionist/appointments/new"><i class="bi bi-calendar-plus me-3"></i>Đặt lịch hộ khách</a></li>
+    <li class="nav-item"><a class="nav-link" href="/receptionist/invoices" data-route="/receptionist/invoices"><i class="bi bi-receipt me-3"></i>Hoá đơn</a></li>
+</ul>
+{{/if}}
+
+{{#if (eq authUser.role "saler")}}
+<h6 class="sidebar-heading mt-3 mb-2">Bán hàng & kho</h6>
+<ul class="nav flex-column">
+    <li class="nav-item"><a class="nav-link" href="/saler" data-route="/saler"><i class="bi bi-speedometer2 me-3"></i>Tổng quan</a></li>
+    <li class="nav-item"><a class="nav-link" href="/saler/orders" data-route="/saler/orders"><i class="bi bi-bag-check me-3"></i>Đơn hàng</a></li>
+    <li class="nav-item"><a class="nav-link" href="/saler/products" data-route="/saler/products"><i class="bi bi-box-seam me-3"></i>Sản phẩm</a></li>
+    <li class="nav-item"><a class="nav-link" href="/saler/medicines" data-route="/saler/medicines"><i class="bi bi-capsule me-3"></i>Thuốc</a></li>
+    <li class="nav-item"><a class="nav-link" href="/saler/vaccines" data-route="/saler/vaccines"><i class="bi bi-shield-plus me-3"></i>Vaccine</a></li>
+</ul>
+{{/if}}
+
+{{#if (eq authUser.role "doctor")}}
+<h6 class="sidebar-heading mt-3 mb-2">Bác sĩ</h6>
+<ul class="nav flex-column">
+    <li class="nav-item"><a class="nav-link" href="/doctor" data-route="/doctor"><i class="bi bi-calendar-check me-3"></i>Lịch khám</a></li>
+    <li class="nav-item"><a class="nav-link" href="/doctor/pets" data-route="/doctor/pets"><i class="bi bi-search-heart me-3"></i>Hồ sơ thú cưng</a></li>
+    <li class="nav-item"><a class="nav-link" href="/doctor/vaccination" data-route="/doctor/vaccination"><i class="bi bi-shield-plus me-3"></i>Tiêm phòng</a></li>
+    <li class="nav-item"><a class="nav-link" href="/doctor/medicine" data-route="/doctor/medicine"><i class="bi bi-capsule me-3"></i>Tra cứu thuốc</a></li>
+</ul>
+{{/if}}
+
+<h6 class="sidebar-heading mt-4 mb-2">Tài khoản</h6>
+<ul class="nav flex-column">
+    <li class="nav-item"><a class="nav-link" href="/profile" data-route="/profile"><i class="bi bi-person-circle me-3"></i>Hồ sơ cá nhân</a></li>
+</ul>

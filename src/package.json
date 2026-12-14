@@ -1,20 +1,18 @@
 {
-  "name": "src",
+  "name": "petcare",
   "version": "1.0.0",
   "type": "module",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node app.js",
-    "dev": "nodemon app.js"
+    "dev": "nodemon app.js",
+    "db:init": "node scripts/db-init.js",
+    "db:seed": "node scripts/db-init.js --seed"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "engines": {
-    "node": ">=18"
-  },
-  "description": "",
+  "description": "PetCare - hệ thống quản lý chuỗi phòng khám thú cưng (PetCareX + PetCareUS)",
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.2.3",
@@ -29,5 +27,8 @@
   },
   "devDependencies": {
     "nodemon": "^3.1.11"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

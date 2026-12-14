@@ -1,96 +1,54 @@
 import db from '../config/database.js';
 
 export function getAllServices() {
-    return db('services');
+    return db('service').orderBy('service_id');
 }
 
-export function getServiceByID(service_id) {
-    return db('services').where('service_id', service_id).first();
+export function getServiceById(serviceId) {
+    return db('service').where('service_id', serviceId).first();
 }
 
-export function getServiceByName(name) {
-    return db('services').where('service_name', 'like', `%${name}%`);
+export function getServicesByBranch(branchId) {
+    return db('service as s')
+        .join('branch_service as bs', 's.service_id', 'bs.service_id')
+        .where('bs.branch_id', branchId)
+        .select('s.service_id', 's.service_name', 's.description', 's.base_price')
+        .orderBy('s.service_id');
 }
 
-export function countByService() {
-    return db('services')
-    .count('service_id as count').first();
+/** Danh sách dịch vụ kèm cờ "chi nhánh có cung cấp" và số lượt sử dụng */
+export function getServicesForBranch(branchId, keyword = '') {
+    const q = db('service as s')
+        .leftJoin('branch_service as bs', function () {
+            this.on('s.service_id', 'bs.service_id').andOn('bs.branch_id', db.raw('?', [branchId]));
+        })
+        .select('s.*', db.raw('(bs.branch_id IS NOT NULL) as offered'))
+        .select(db.raw(`(SELECT COUNT(*) FROM appointment_service aps
+                         JOIN appointment a ON a.appointment_id = aps.appointment_id
+                         WHERE aps.service_id = s.service_id AND a.branch_id = ?)::int as usage_count`, [branchId]))
+        .orderBy('s.service_id');
+    if (keyword) q.whereILike('s.service_name', `%${keyword}%`);
+    return q;
 }
 
-export function findPageByService(limit, offset) {
-    return db('services')
-        .limit(limit)
-        .offset(offset)
-        .orderBy('service_id', 'asc');
+export async function addService(service, branchId) {
+    return db.transaction(async trx => {
+        const [row] = await trx('service').insert(service).returning('service_id');
+        if (branchId) {
+            await trx('branch_service').insert({ branch_id: branchId, service_id: row.service_id });
+        }
+        return row.service_id;
+    });
 }
 
-export function addService(service) {
-    return db('services').insert(service);
+export function updateService(serviceId, service) {
+    return db('service').where('service_id', serviceId).update(service);
 }
 
-export function updateService(id, service) {
-    return db('services').where('service_id', id).update(service);
-}
-
-export function getServiceByAppointmentID(appointment_id) {
-    return db('appointment_services as as')
-        .join('services as s', 'as.service_id', 's.service_id')
-        .where('as.appointment_id', appointment_id)
-        .select('s.service_name');
-}
-
-export function searchServices(field, query, limit, offset) {
-    const baseQuery = db('services');
-
-    switch (field) {
-        case 'id':
-            return baseQuery
-                .where('service_id', '=', query)
-                .limit(limit)
-                .offset(offset)
-                .orderBy('service_id', 'asc');
-        case 'name':
-            return baseQuery
-                .where('service_name', 'ilike', `%${query}%`)
-                .limit(limit)
-                .offset(offset)
-                .orderBy('service_id', 'asc');
-        case 'price':
-            return baseQuery
-                .where('base_price', '=', query)
-                .limit(limit)
-                .offset(offset)
-                .orderBy('service_id', 'asc');
-        default:
-            // Search text fields only (exclude service_id and base_price as they require numbers)
-            return baseQuery
-                .where('service_name', 'ilike', `%${query}%`)
-                .limit(limit)
-                .offset(offset)
-                .orderBy('service_id', 'asc');
-    }
-}
-
-export function countSearchServices(field, query) {
-    const baseQuery = db('services');
-
-    switch (field) {
-        case 'id':
-            return baseQuery
-                .where('service_id', '=', query)
-                .count('service_id as count').first();
-        case 'name':
-            return baseQuery
-                .where('service_name', 'ilike', `%${query}%`)
-                .count('service_id as count').first();
-        case 'price':
-            return baseQuery
-                .where('base_price', '=', query)
-                .count('service_id as count').first();
-        default:
-            // Search text fields only (exclude service_id and base_price as they require numbers)
-            return baseQuery
-                .where('service_name', 'ilike', `%${query}%`)
-                .count('service_id as count').first();
+export async function setOffered(branchId, serviceId, offered) {
+    if (offered) {
+        await db('branch_service').insert({ branch_id: branchId, service_id: serviceId }).onConflict().ignore();
+    } else {
+        await db('branch_service').where({ branch_id: branchId, service_id: serviceId }).del();
     }
 }

@@ -1,21 +1,17 @@
+import crypto from 'crypto';
 import { transporter } from '../config/email.js';
 
 export function generatePassword(length = 10) {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  let password = '';
-  for (let i = 0; i < length; i++) {
-    password += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return password;
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    const bytes = crypto.randomBytes(length);
+    return Array.from(bytes, b => chars[b % chars.length]).join('');
 }
 
-export async function sendEmail(to, subject, text) {
-    const mailOptions = {
-        from: `"SUPPORT PETCARE" <${process.env.EMAIL_USER}>`,
-        to: to,
-        subject: subject,
-        text: text,
-    };
-
-    return transporter.sendMail(mailOptions);
+export function sendEmail(to, subject, text) {
+    return transporter.sendMail({
+        from: `"PetCare Support" <${process.env.EMAIL_USER}>`,
+        to,
+        subject,
+        text
+    });
 }

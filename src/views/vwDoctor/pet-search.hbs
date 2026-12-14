@@ -1,0 +1,59 @@
+<div class="pt-4 mb-4">
+    <h1 class="h3 fw-bold mb-0"><i class="bi bi-search-heart text-primary me-2"></i>Tra cứu hồ sơ thú cưng</h1>
+    <p class="text-muted mb-0">Tìm theo tên thú cưng, tên / số điện thoại / CCCD / tên đăng nhập của chủ nuôi.</p>
+</div>
+
+<div class="card card-modern mb-4">
+    <div class="card-body">
+        <form method="get" action="/doctor/pets" class="row g-2">
+            <div class="col">
+                <input type="text" name="keyword" class="form-control" value="{{keyword}}" placeholder="Nhập từ khoá..." autofocus>
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-primary"><i class="bi bi-search me-1"></i>Tìm kiếm</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{#if keyword}}
+<div class="card card-modern">
+    <div class="card-header bg-white border-0 pt-3">
+        <h6 class="fw-bold mb-0">Kết quả cho "{{keyword}}" ({{pets.length}})</h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-modern table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Mã</th>
+                        <th>Thú cưng</th>
+                        <th>Loài / Giống</th>
+                        <th>Chủ nuôi</th>
+                        <th>Điện thoại</th>
+                        <th class="text-end pe-4"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each pets}}
+                    <tr>
+                        <td class="ps-4 text-muted">#{{pet_id}}</td>
+                        <td class="fw-semibold">{{name}}</td>
+                        <td>{{species}}{{#if breed}} / {{breed}}{{/if}}</td>
+                        <td>{{owner_name}} <small class="text-muted">({{owner_username}})</small></td>
+                        <td>{{phone_number}}</td>
+                        <td class="text-end pe-4">
+                            <a href="/doctor/pets/{{pet_id}}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-journal-medical me-1"></i>Xem hồ sơ
+                            </a>
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="6" class="text-center text-muted py-4">Không tìm thấy thú cưng phù hợp.</td></tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{{/if}}

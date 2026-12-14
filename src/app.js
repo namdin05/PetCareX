@@ -1,126 +1,58 @@
 import express from 'express';
+import session from 'express-session';
 import { engine } from 'express-handlebars';
 import expressHandlebarsSections from 'express-handlebars-sections';
-import session from 'express-session';
-import { isAuth, isAdmin, isCustomer, isVeterinarian } from './middlewares/auth.mdw.js';
-
 import path from 'path';
 import { fileURLToPath } from 'url';
+import * as dotenv from 'dotenv';
 
-// COMMON ROUTER
-import accountRouter from './routes/commonRoute/account.route.js';
-import profileRouter from './routes/commonRoute/profile.route.js';
+import helpers from './helpers/handlebars.js';
+import { isAuth, isCustomer, isManager, isDoctor, isReceptionist, isSaler } from './middlewares/auth.mdw.js';
 
-// USER ROUTER
-import petCustomerRouter from './routes/customerRoute/pet.route.js'
-import appointmentCustomerRouter from './routes/customerRoute/appointment.route.js'
+import accountRoute from './routes/account.route.js';
+import profileRoute from './routes/profile.route.js';
+import customerRoute from './routes/customer.route.js';
+import doctorRoute from './routes/doctor.route.js';
+import receptionistRoute from './routes/receptionist.route.js';
+import salerRoute from './routes/saler.route.js';
+import managerRoute from './routes/manager.route.js';
 
-// VERTERINARIAN ROUTER
-import vetScheduleRouter from './routes/vetRoute/schedule.route.js';
-import vetAppointmentRouter from './routes/vetRoute/appointment.route.js';
-
-// ADMIN ROUTER
-import employeeRouter from './routes/adminRoute/admin-employee.route.js';
-import serviceRouter from './routes/adminRoute/admin-service.route.js';
-import appointmentRouter from './routes/adminRoute/admin-appointment.route.js';
-import customerRouter from './routes/adminRoute/admin-customer.route.js';
-import medicineRouter from './routes/adminRoute/admin-medicine.route.js';
-import statisticRouter from './routes/adminRoute/admin-statistical.route.js';
-import invoiceRouter from './routes/adminRoute/admin-invoice.route.js';
+dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 if (isProduction && !process.env.SESSION_SECRET) {
     throw new Error('SESSION_SECRET is required in production.');
 }
-
 if (isProduction) {
     app.set('trust proxy', 1);
 }
 
+/* ================= STATIC & BODY ================= */
 app.use('/static', express.static(path.join(__dirname, 'static')));
-
-app.use(express.urlencoded({
-    extended: true,
-}));
-
+app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-app.engine('handlebars', engine({
-    defaultLayout: 'share-layout',
+/* ================= VIEW ENGINE ================= */
+app.engine('hbs', engine({
+    extname: '.hbs',
+    defaultLayout: 'main',
     layoutsDir: path.join(__dirname, 'views/layouts'),
-
+    partialsDir: path.join(__dirname, 'views/partials'),
     helpers: {
-        formatDate(date) {
-            return new Date(date).toLocaleDateString('vi-VN', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric'
-            });
-        },
-        formatDateForInput(date) {
-            if (!date) return '';
-            const d = new Date(date);
-            if (isNaN(d.getTime())) return '';
-            
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            
-            return `${year}-${month}-${day}`;
-        },
-        getInitial(name) {
-            if (!name || !name.trim()) return 'U';
-            return name.trim().charAt(0).toUpperCase();
-        },
-        eq(a, b) {
-            return a === b;
-        },
-        or(a, b) {
-            return a || b;
-        },
-        substring(str, start, end) {
-            if (!str) return '';
-            return str.substring(start, end);
-        },
-        json(context) {
-            return JSON.stringify(context);
-        },
-        add(a, b) {
-            return a + b;
-        },
-        subtract(a, b) {
-            return a - b;
-        },
-        multiply(a, b) {
-            return a * b;
-        },
-        divide(a, b) {
-            return a / b;
-        },
-        limit: function(arr, limit) {
-            if (!Array.isArray(arr)) { return []; }
-            return arr.slice(0, limit);
-        },
-        gt (a, b) {
-            return a > b;
-        },
-        lt (a, b) {
-            return a < b;
-        },
+        ...helpers,
         section: expressHandlebarsSections()
     }
 }));
-
-app.set('view engine', 'handlebars');
+app.set('view engine', 'hbs');
 app.set('views', path.join(__dirname, 'views'));
 
+/* ================= SESSION ================= */
 app.use(session({
-    secret: process.env.SESSION_SECRET || 'pet-care-dev-secret',
+    secret: process.env.SESSION_SECRET || 'petcare-dev-secret',
     resave: false,
     saveUninitialized: false,
     cookie: {
@@ -129,44 +61,34 @@ app.use(session({
         sameSite: 'lax',
         maxAge: 1000 * 60 * 60 * 24
     }
-}))
+}));
 
-app.use(function (req, res, next) {
-    res.locals.isAuth = req.session.isAuth;
-    res.locals.authUser = req.session.authUser;
-
-    res.locals.serviceList = req.session.serviceList ? req.session.serviceList : null;
-    res.locals.pets = req.session.pets ? req.session.pets : null;
-    res.locals.schedule = req.session.schedule ? req.session.schedule : null;
-    res.locals.medicines = req.session.medicines ? req.session.medicines : null;
+app.use((req, res, next) => {
+    res.locals.isAuth = req.session.isAuth || false;
+    res.locals.authUser = req.session.authUser || null;
     next();
 });
 
-// Public Routers
-app.use('/', accountRouter);
-app.use('/profile', isAuth, profileRouter);
+/* ================= ROUTES ================= */
+app.use('/', accountRoute);
+app.use('/profile', isAuth, profileRoute);
 
-// Customer Routers
-app.use('/pets', isAuth, isCustomer, petCustomerRouter);
-app.use('/appointments', isAuth, isCustomer, appointmentCustomerRouter);
+app.use('/customer', isAuth, isCustomer, customerRoute);
+app.use('/doctor', isAuth, isDoctor, doctorRoute);
+app.use('/receptionist', isAuth, isReceptionist, receptionistRoute);
+app.use('/saler', isAuth, isSaler, salerRoute);
+app.use('/manager', isAuth, isManager, managerRoute);
 
-// Veterinarian Routers
-app.use('/vet/schedule', isAuth, isVeterinarian, vetScheduleRouter);
-app.use('/vet/appointment', isAuth, isVeterinarian, vetAppointmentRouter);
-
-// Admin Routers  
-app.use('/admin/customers', isAuth, isAdmin, customerRouter);
-app.use('/admin/employees', isAuth, isAdmin, employeeRouter);
-app.use('/admin/medicines', isAuth, isAdmin, medicineRouter);
-app.use('/admin/appointments', isAuth, isAdmin, appointmentRouter);
-app.use('/admin/services', isAuth, isAdmin, serviceRouter);
-app.use('/admin/invoices', isAuth, isAdmin, invoiceRouter);
-app.use('/admin/statistics', isAuth, isAdmin, statisticRouter);
-
+/* ================= ERRORS ================= */
 app.use((req, res) => {
-    res.status(403).render('403');
+    res.status(404).render('403', { layout: false, code: 404, message: 'Không tìm thấy trang bạn yêu cầu.' });
+});
+
+app.use((err, req, res, next) => {
+    console.error(err);
+    res.status(500).render('403', { layout: false, code: 500, message: 'Đã có lỗi xảy ra. Vui lòng thử lại sau.' });
 });
 
 app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
+    console.log(`PetCare is running at http://localhost:${PORT}`);
 });

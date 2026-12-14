@@ -1,0 +1,90 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0"><i class="bi bi-person-badge text-primary me-2"></i>Nhân viên chi nhánh</h1>
+    <a href="/manager/staffs/add" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Thêm nhân viên</a>
+</div>
+
+<div class="card card-modern mb-4">
+    <div class="card-body">
+        <form method="GET" action="/manager/staffs" class="row g-2 align-items-center">
+            <div class="col-md-3">
+                <select name="position" class="form-select">
+                    <option value="">Tất cả chức vụ</option>
+                    {{#each positions}}
+                    <option value="{{this}}" {{#if (eq this @root.query.position)}}selected{{/if}}>{{this}}</option>
+                    {{/each}}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="field" class="form-select">
+                    <option value="all" {{#if (eq query.field "all")}}selected{{/if}}>Tất cả trường</option>
+                    <option value="username" {{#if (eq query.field "username")}}selected{{/if}}>Tên đăng nhập</option>
+                    <option value="name" {{#if (eq query.field "name")}}selected{{/if}}>Họ tên</option>
+                    <option value="email" {{#if (eq query.field "email")}}selected{{/if}}>Email</option>
+                    <option value="phone" {{#if (eq query.field "phone")}}selected{{/if}}>Số điện thoại</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <input type="text" name="keyword" class="form-control" placeholder="Nhập từ khoá..." value="{{query.keyword}}">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-funnel me-1"></i>Lọc</button>
+                {{#if (or query.keyword query.position)}}<a href="/manager/staffs" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>{{/if}}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card card-modern">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-modern align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Nhân viên</th>
+                        <th>Chức vụ</th>
+                        <th>Liên hệ</th>
+                        <th>Ngày vào làm</th>
+                        <th class="text-end">Lương</th>
+                        <th>Trạng thái</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each staffs}}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <span class="rounded-circle bg-primary bg-opacity-10 text-primary fw-bold d-inline-flex align-items-center justify-content-center me-2" style="width:36px;height:36px">{{getInitial full_name}}</span>
+                                <div>
+                                    <div class="fw-semibold">{{full_name}}</div>
+                                    <small class="text-muted">@{{username}}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div>{{position}}</div>
+                            {{#if specialization}}<small class="text-muted">{{specialization}}</small>{{/if}}
+                        </td>
+                        <td>
+                            <div class="small">{{#if email}}<i class="bi bi-envelope me-1"></i>{{email}}{{/if}}</div>
+                            <div class="small">{{#if phone_number}}<i class="bi bi-telephone me-1"></i>{{phone_number}}{{/if}}</div>
+                        </td>
+                        <td>{{formatDate hire_date}}</td>
+                        <td class="text-end">{{#if salary}}{{formatCurrency salary}} đ{{else}}-{{/if}}</td>
+                        <td>
+                            {{#if (eq status "active")}}<span class="status-badge status-active">Đang làm</span>
+                            {{else}}<span class="status-badge status-inactive">Nghỉ việc</span>{{/if}}
+                        </td>
+                        <td class="text-end">
+                            <a href="/manager/staffs/{{username}}/edit" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil me-1"></i>Sửa</a>
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="7" class="text-center text-muted py-4">Không có nhân viên nào.</td></tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+        {{> pagination}}
+    </div>
+</div>

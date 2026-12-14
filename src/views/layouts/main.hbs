@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetCare - Hệ thống chăm sóc thú cưng</title>
+    <link rel="icon" href="/static/images/logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .card { border-radius: .75rem; }
+        .navbar-brand { font-weight: bold; }
+        .navbar .nav-link.active { font-weight: 600; border-bottom: 2px solid #fff; }
+        .card-modern { border: none; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,.05); }
+    </style>
+    {{{_sections.css}}}
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" href="/"><i class="fas fa-paw me-2"></i>PetCare</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarMain">
+            {{#if (eq authUser.role "customer")}}
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="/customer" data-route="/customer">Trang chủ</a></li>
+                <li class="nav-item"><a class="nav-link" href="/customer/pets" data-route="/customer/pets">Thú cưng</a></li>
+                <li class="nav-item"><a class="nav-link" href="/customer/appointments" data-route="/customer/appointments">Lịch hẹn</a></li>
+                <li class="nav-item"><a class="nav-link" href="/customer/products" data-route="/customer/products">Cửa hàng</a></li>
+                <li class="nav-item"><a class="nav-link" href="/customer/invoices" data-route="/customer/invoices">Hoá đơn</a></li>
+                <li class="nav-item"><a class="nav-link" href="/customer/doctor-schedule" data-route="/customer/doctor-schedule">Lịch bác sĩ</a></li>
+            </ul>
+            {{else}}
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="/#services">Dịch vụ</a></li>
+                <li class="nav-item"><a class="nav-link" href="/#doctors">Bác sĩ</a></li>
+                <li class="nav-item"><a class="nav-link" href="/#branches">Chi nhánh</a></li>
+            </ul>
+            {{/if}}
+
+            <ul class="navbar-nav ms-auto">
+                {{#if isAuth}}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle me-1"></i>{{authUser.full_name}}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                        {{#if (eq authUser.role "customer")}}
+                        <li><a class="dropdown-item" href="/customer/loyalty"><i class="bi bi-star me-2"></i>Hạng thành viên</a></li>
+                        {{else}}
+                        <li><a class="dropdown-item" href="/signin"><i class="bi bi-speedometer2 me-2"></i>Trang làm việc</a></li>
+                        {{/if}}
+                        <li><a class="dropdown-item" href="/profile"><i class="bi bi-person me-2"></i>Hồ sơ cá nhân</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form action="/signout" method="post" class="m-0">
+                                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+                {{else}}
+                <li class="nav-item"><a class="nav-link" href="/signin">Đăng nhập</a></li>
+                <li class="nav-item"><a class="btn btn-light btn-sm ms-lg-2 mt-1" href="/signup">Đăng ký</a></li>
+                {{/if}}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="flex-grow-1">
+    {{#if isAuth}}
+    <div class="container">{{> alerts}}</div>
+    {{/if}}
+    {{{body}}}
+</div>
+
+<footer class="bg-dark text-white-50 py-3 mt-5">
+    <div class="container d-flex flex-wrap justify-content-between small">
+        <span><i class="fas fa-paw me-1"></i>PetCare - Hệ thống chăm sóc thú cưng</span>
+        <span>Hotline: 1900 1234</span>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    (function () {
+        const path = window.location.pathname;
+        let best = null;
+        document.querySelectorAll('.navbar .nav-link[data-route]').forEach(link => {
+            const route = link.getAttribute('data-route');
+            if ((path === route || path.startsWith(route + '/')) &&
+                (!best || route.length > best.getAttribute('data-route').length)) best = link;
+        });
+        if (best) best.classList.add('active');
+    })();
+    document.querySelectorAll('form[data-confirm]').forEach(form => {
+        form.addEventListener('submit', function (e) {
+            if (form.dataset.confirmed) return;
+            e.preventDefault();
+            Swal.fire({ text: form.dataset.confirm, icon: 'question', showCancelButton: true,
+                confirmButtonText: 'Đồng ý', cancelButtonText: 'Huỷ' })
+                .then(r => { if (r.isConfirmed) { form.dataset.confirmed = '1'; form.submit(); } });
+        });
+    });
+</script>
+{{{_sections.js}}}
+</body>
+</html>

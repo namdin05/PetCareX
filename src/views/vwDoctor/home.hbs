@@ -1,0 +1,71 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center pt-4 mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0"><i class="bi bi-calendar-check text-primary me-2"></i>Lịch khám của tôi</h1>
+        <p class="text-muted mb-0">Xin chào bác sĩ {{authUser.full_name}}</p>
+    </div>
+    <a href="/doctor/pets" class="btn btn-outline-primary"><i class="bi bi-search-heart me-1"></i>Tra cứu hồ sơ thú cưng</a>
+</div>
+
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link {{#unless today}}active{{/unless}}" href="/doctor">Tất cả lịch sắp tới</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {{#if today}}active{{/if}}" href="/doctor?today=1">Hôm nay</a>
+    </li>
+</ul>
+
+<div class="card card-modern">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-modern table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Ngày</th>
+                        <th>Giờ</th>
+                        <th>Thú cưng</th>
+                        <th>Chủ nuôi</th>
+                        <th>Ghi chú</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end pe-4">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each appts}}
+                    <tr>
+                        <td class="ps-4">{{formatDate appointment_date}}</td>
+                        <td class="fw-bold">{{formatTime appointment_time}}</td>
+                        <td>
+                            <a href="/doctor/pets/{{pet_id}}" class="fw-semibold text-decoration-none">{{pet_name}}</a>
+                            <div class="small text-muted">{{species}}</div>
+                        </td>
+                        <td>
+                            {{customer_name}}
+                            <div class="small text-muted">{{phone_number}}</div>
+                        </td>
+                        <td class="small text-muted">{{note}}</td>
+                        <td><span class="badge bg-{{statusBadge status}}">{{statusLabel status}}</span></td>
+                        <td class="text-end pe-4 text-nowrap">
+                            <a href="/doctor/pets/{{pet_id}}" class="btn btn-sm btn-outline-secondary" title="Hồ sơ thú cưng">
+                                <i class="bi bi-journal-medical"></i>
+                            </a>
+                            {{#if (or (eq status "Scheduled") (eq status "Confirmed"))}}
+                            <a href="/doctor/appointments/{{appointment_id}}/exam" class="btn btn-sm btn-primary">
+                                <i class="bi bi-clipboard2-pulse me-1"></i>Khám
+                            </a>
+                            {{/if}}
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
+                            {{#if today}}Hôm nay không có lịch khám nào.{{else}}Không có lịch khám sắp tới.{{/if}}
+                        </td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

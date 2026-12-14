@@ -1,0 +1,59 @@
+<div class="pt-4 mb-4">
+    <h1 class="h3 fw-bold mb-0"><i class="bi bi-capsule text-primary me-2"></i>Tra cứu thuốc</h1>
+    <p class="text-muted mb-0">Danh sách thuốc và số lượng tồn kho.</p>
+</div>
+
+<div class="card card-modern mb-4">
+    <div class="card-body">
+        <form method="get" action="/doctor/medicine" class="row g-2">
+            <div class="col">
+                <input type="text" name="keyword" class="form-control" value="{{keyword}}" placeholder="Tên thuốc...">
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-primary"><i class="bi bi-search me-1"></i>Tìm</button>
+                {{#if keyword}}<a href="/doctor/medicine" class="btn btn-light">Xoá lọc</a>{{/if}}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card card-modern">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-modern table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Mã</th>
+                        <th>Tên thuốc</th>
+                        <th>Dạng</th>
+                        <th>Mô tả</th>
+                        <th class="text-end">Giá bán</th>
+                        <th class="text-end pe-4">Tồn kho</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each list}}
+                    <tr>
+                        <td class="ps-4 text-muted">#{{medicine_id}}</td>
+                        <td class="fw-semibold">{{medicine_name}}</td>
+                        <td>{{form}}</td>
+                        <td class="small text-muted">{{description}}</td>
+                        <td class="text-end">{{formatCurrency selling_price}} đ</td>
+                        <td class="text-end pe-4">
+                            {{#if (gt stock_quantity 10)}}
+                            <span class="badge bg-success">{{stock_quantity}} {{unit}}</span>
+                            {{else if (gt stock_quantity 0)}}
+                            <span class="badge bg-warning text-dark">{{stock_quantity}} {{unit}}</span>
+                            {{else}}
+                            <span class="badge bg-danger">Hết hàng</span>
+                            {{/if}}
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="6" class="text-center text-muted py-4">Không tìm thấy thuốc.</td></tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

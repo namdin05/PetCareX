@@ -1,0 +1,138 @@
+{{#section 'css'}}
+<style>
+    .hero { background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%); color: #fff; padding: 5rem 0 4rem; }
+    .hero h1 { font-weight: 800; }
+    .hero-icon { font-size: 10rem; opacity: .25; }
+    .section-title { font-weight: 700; }
+    .feature-card { border: none; border-radius: 1rem; box-shadow: 0 4px 20px rgba(0,0,0,.05); transition: transform .2s; }
+    .feature-card:hover { transform: translateY(-4px); }
+    .icon-circle { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                   font-size: 1.5rem; }
+    .avatar { width: 64px; height: 64px; border-radius: 50%; background: #e7f1ff; color: #0d6efd; display: flex;
+              align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 700; margin: 0 auto; }
+    section { scroll-margin-top: 1rem; }
+</style>
+{{/section}}
+
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h1 class="display-5 mb-3">Chăm sóc thú cưng toàn diện cùng PetCare</h1>
+                <p class="lead mb-4">Khám chữa bệnh, tiêm phòng, chăm sóc và cửa hàng sản phẩm cho thú cưng tại
+                    {{branches.length}} chi nhánh. Đặt lịch trực tuyến chỉ trong vài phút.</p>
+                {{#if isAuth}}
+                    {{#if (eq authUser.role "customer")}}
+                    <a href="/customer/appointments/new" class="btn btn-light btn-lg rounded-pill px-4 me-2">
+                        <i class="bi bi-calendar-plus me-2"></i>Đặt lịch ngay
+                    </a>
+                    <a href="/customer" class="btn btn-outline-light btn-lg rounded-pill px-4">Trang của tôi</a>
+                    {{else}}
+                    <a href="/signin" class="btn btn-light btn-lg rounded-pill px-4">
+                        <i class="bi bi-speedometer2 me-2"></i>Vào trang làm việc
+                    </a>
+                    {{/if}}
+                {{else}}
+                <a href="/signup" class="btn btn-light btn-lg rounded-pill px-4 me-2">
+                    <i class="bi bi-person-plus me-2"></i>Đăng ký miễn phí
+                </a>
+                <a href="/signin" class="btn btn-outline-light btn-lg rounded-pill px-4">Đăng nhập để đặt lịch</a>
+                {{/if}}
+            </div>
+            <div class="col-lg-5 text-center d-none d-lg-block">
+                <i class="fas fa-paw hero-icon"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="services" class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Dịch vụ của chúng tôi</h2>
+            <p class="text-muted">Đội ngũ bác sĩ thú y giàu kinh nghiệm luôn sẵn sàng phục vụ</p>
+        </div>
+        <div class="row g-4">
+            {{#each services}}
+            <div class="col-md-6 col-lg-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body p-4">
+                        <div class="icon-circle bg-primary bg-opacity-10 text-primary mb-3"><i class="bi bi-heart-pulse"></i></div>
+                        <h5 class="fw-bold">{{service_name}}</h5>
+                        <p class="text-muted small mb-3">{{description}}</p>
+                        <div class="fw-semibold text-primary">Từ {{formatCurrency base_price}} đ</div>
+                    </div>
+                </div>
+            </div>
+            {{else}}
+            <p class="text-center text-muted">Chưa có dịch vụ.</p>
+            {{/each}}
+        </div>
+    </div>
+</section>
+
+<section id="doctors" class="py-5 bg-white">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Đội ngũ bác sĩ</h2>
+            <p class="text-muted">Tận tâm - chuyên nghiệp - yêu thương động vật</p>
+        </div>
+        <div class="row g-4">
+            {{#each doctors}}
+            <div class="col-sm-6 col-lg-3">
+                <div class="card feature-card h-100 text-center">
+                    <div class="card-body p-4">
+                        <div class="avatar mb-3">{{getInitial full_name}}</div>
+                        <h6 class="fw-bold mb-1">BS. {{full_name}}</h6>
+                        <div class="text-muted small mb-2">{{#if specialization}}{{specialization}}{{else}}Thú y tổng quát{{/if}}</div>
+                        <span class="badge bg-light text-dark border"><i class="bi bi-geo-alt me-1"></i>{{branch_name}}</span>
+                    </div>
+                </div>
+            </div>
+            {{else}}
+            <p class="text-center text-muted">Chưa có bác sĩ.</p>
+            {{/each}}
+        </div>
+    </div>
+</section>
+
+<section id="branches" class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Hệ thống chi nhánh</h2>
+            <p class="text-muted">Luôn có một PetCare gần bạn</p>
+        </div>
+        <div class="row g-4">
+            {{#each branches}}
+            <div class="col-md-6 col-lg-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-hospital text-primary me-2"></i>{{branch_name}}</h5>
+                        <p class="mb-2 small"><i class="bi bi-geo-alt text-muted me-2"></i>{{address}}</p>
+                        <p class="mb-2 small"><i class="bi bi-telephone text-muted me-2"></i>{{phone_number}}</p>
+                        <p class="mb-0 small"><i class="bi bi-clock text-muted me-2"></i>{{formatTime open_time}} - {{formatTime close_time}}</p>
+                    </div>
+                </div>
+            </div>
+            {{/each}}
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="card border-0 rounded-4 text-white text-center p-5" style="background: linear-gradient(135deg, #198754, #20c997);">
+            <h3 class="fw-bold mb-3">Sẵn sàng chăm sóc người bạn bốn chân?</h3>
+            <p class="mb-4">Tạo tài khoản để đặt lịch khám, theo dõi hồ sơ sức khoẻ và tích điểm thành viên.</p>
+            <div>
+                {{#if isAuth}}
+                <a href="{{#if (eq authUser.role "customer")}}/customer/appointments/new{{else}}/signin{{/if}}" class="btn btn-light btn-lg rounded-pill px-4">
+                    <i class="bi bi-calendar-check me-2"></i>{{#if (eq authUser.role "customer")}}Đặt lịch khám{{else}}Trang làm việc{{/if}}
+                </a>
+                {{else}}
+                <a href="/signup" class="btn btn-light btn-lg rounded-pill px-4"><i class="bi bi-person-plus me-2"></i>Đăng ký ngay</a>
+                {{/if}}
+            </div>
+        </div>
+    </div>
+</section>

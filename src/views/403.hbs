@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{#if code}}{{code}}{{else}}403{{/if}} - PetCare</title>
+    <link rel="icon" href="/static/images/logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body { min-height: 100vh; display: flex; align-items: center; justify-content: center;
+               background: linear-gradient(135deg, #eef3ff 0%, #f8f9fa 100%);
+               font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .error-box { max-width: 560px; text-align: center; padding: 2rem; position: relative; }
+        .error-code { font-size: 8rem; font-weight: 800; color: #0d6efd; opacity: .15; line-height: 1; user-select: none; }
+        .error-icon { font-size: 3.5rem; color: #0d6efd; margin-top: -5.5rem; margin-bottom: 1.5rem; }
+    </style>
+</head>
+<body>
+<div class="error-box">
+    <div class="error-code">{{#if code}}{{code}}{{else}}403{{/if}}</div>
+    {{#if (eq code 404)}}
+        <div class="error-icon"><i class="bi bi-signpost-split"></i></div>
+        <h1 class="h3 fw-bold mb-3">Không tìm thấy trang</h1>
+    {{else if (eq code 500)}}
+        <div class="error-icon"><i class="bi bi-bug"></i></div>
+        <h1 class="h3 fw-bold mb-3">Lỗi hệ thống</h1>
+    {{else}}
+        <div class="error-icon"><i class="bi bi-shield-lock"></i></div>
+        <h1 class="h3 fw-bold mb-3">Không có quyền truy cập</h1>
+    {{/if}}
+    <p class="text-muted mb-4">
+        {{#if message}}{{message}}{{else}}Bạn không có quyền truy cập trang này. Vui lòng đăng nhập bằng tài khoản phù hợp.{{/if}}
+    </p>
+    <a href="/" class="btn btn-primary rounded-pill px-4"><i class="bi bi-house me-2"></i>Về trang chủ</a>
+</div>
+</body>
+</html>

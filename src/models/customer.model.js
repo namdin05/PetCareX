@@ -1,95 +1,52 @@
 import db from '../config/database.js';
 
-export function getAllCustomer() {
-    return db('users').where('role', 'customer');
+function applySearch(query, field, keyword) {
+    if (!keyword) return query;
+    const like = `%${keyword}%`;
+    switch (field) {
+        case 'username': return query.whereILike('c.username', like);
+        case 'name': return query.whereILike('c.full_name', like);
+        case 'email': return query.whereILike('c.email', like);
+        case 'phone': return query.whereILike('c.phone_number', like);
+        case 'level': return query.where('c.membership_level', keyword);
+        default:
+            return query.where(q => q
+                .whereILike('c.username', like)
+                .orWhereILike('c.full_name', like)
+                .orWhereILike('c.email', like)
+                .orWhereILike('c.phone_number', like)
+                .orWhereILike('c.cccd', like));
+    }
 }
 
-export function countByCustomer() {
-    return db('users')
-    .where('role', 'customer')
-    .count('user_id as count').first();
-}
-
-export function findPageByCustomer(limit, offset) {
-    return db('users')
-        .where('role', 'customer')
+export function findPage({ field, keyword, limit, offset }) {
+    const query = db('customer as c')
+        .leftJoin('pet as p', 'c.username', 'p.owner_username')
+        .select('c.*')
+        .count('p.pet_id as pet_count')
+        .groupBy('c.username')
+        .orderBy('c.full_name')
         .limit(limit)
         .offset(offset);
+    return applySearch(query, field, keyword);
 }
 
-export function searchCustomers(field, query, limit, offset) {
-    const baseQuery = db('users').where('role', 'customer');
-
-    switch (field) {
-        case 'id':
-            return baseQuery
-                .where('user_id', '=', query)
-                .limit(limit)
-                .offset(offset)
-                .orderBy('user_id', 'asc');
-        case 'name':
-            return baseQuery
-                .where('full_name', 'ilike', `%${query}%`)
-                .limit(limit)
-                .offset(offset)
-                .orderBy('user_id', 'asc');
-        case 'email':
-            return baseQuery
-                .where('email', 'ilike', `%${query}%`)
-                .limit(limit)
-                .offset(offset)
-                .orderBy('user_id', 'asc');
-        case 'phone':
-            return baseQuery
-                .where('phone', 'ilike', `%${query}%`)
-                .limit(limit)
-                .offset(offset)
-                .orderBy('user_id', 'asc');
-        default:
-            // Search text fields only (exclude user_id as it's integer)
-            return baseQuery
-                .where(function() {
-                    this.where('full_name', 'ilike', `%${query}%`)
-                        .orWhere('email', 'ilike', `%${query}%`)
-                        .orWhere('phone', 'ilike', `%${query}%`);
-                })
-                .limit(limit)
-                .offset(offset)
-                .orderBy('user_id', 'asc');
-    }
+export async function count({ field, keyword }) {
+    const row = await applySearch(db('customer as c'), field, keyword).count('* as total').first();
+    return Number(row.total);
 }
 
-export function countSearchCustomers(field, query) {
-    const baseQuery = db('users').where('role', 'customer');
-
-    switch (field) {
-        case 'id':
-            return baseQuery
-                .where('user_id', '=', query)
-                .count('user_id as count').first();
-        case 'name':
-            return baseQuery
-                .where('full_name', 'ilike', `%${query}%`)
-                .count('user_id as count').first();
-        case 'email':
-            return baseQuery
-                .where('email', 'ilike', `%${query}%`)
-                .count('user_id as count').first();
-        case 'phone':
-            return baseQuery
-                .where('phone', 'ilike', `%${query}%`)
-                .count('user_id as count').first();
-        default:
-            // Search text fields only (exclude user_id as it's integer)
-            return baseQuery
-                .where(function() {
-                    this.where('full_name', 'ilike', `%${query}%`)
-                        .orWhere('email', 'ilike', `%${query}%`)
-                        .orWhere('phone', 'ilike', `%${query}%`);
-                })
-                .count('user_id as count').first();
-    }
+export function findByUsername(username) {
+    return db('customer').where('username', username).first();
 }
 
+export function getLoyalty(username) {
+    return db('customer')
+        .select('loyalty_points', 'membership_level', 'total_spending_year')
+        .where('username', username)
+        .first();
+}
 
-
+export function countByLevel() {
+    return db('customer').select('membership_level').count('* as total').groupBy('membership_level');
+}
